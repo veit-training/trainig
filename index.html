@@ -1292,7 +1292,7 @@ button.hc{cursor:pointer}
 .tile,.nstt,.nws>div,.mrg>div,.tdk>div,.wkg>div{border-radius:14px}
 input,select{border-radius:12px}
 /* Gewicht eintragen */
-.bwq{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:8px;margin:0 0 12px}
+.bwq{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:8px;margin:12px 0 4px}
 .bwq input[type=date]{width:auto;min-width:0;max-width:150px;font-size:15px}
 .bwdb{min-height:44px;padding:0 14px;font-weight:700}
 .bwqi{position:relative}.bwqi input{padding-right:34px;font:700 18px var(--f-display);text-align:center}
@@ -4547,13 +4547,15 @@ function nWeightCard(T){
   var h='<section class="card nwc"><div class="ch"><h2>Gewicht</h2>'+(TP.length>1?'<div class="seg sm nrs" role="group" aria-label="Zeitraum">'+[["15","15 T"],["30","30 T"],["90","90 T"],["all","Alles"]].map(function(x){return '<button data-a="nwr" data-v="'+x[0]+'" aria-pressed="'+(rg===x[0])+'">'+x[1]+'</button>';}).join("")+'</div>':'')+'</div>';
   /* Eintragen: immer sichtbar, auch für andere Tage */
   /* Datum ist automatisch heute; „Heute“ antippen wählt einen anderen Tag, nach dem Speichern geht es zurück auf heute */
-  if(!ro)h+='<div class="bwq">'+(ui.bwDOpen?'<label class="vh" for="bw-d">Datum</label><input id="bw-d" type="date" max="'+td+'" value="'+wd+'">':'<button class="btn bwdb" data-a="bwdo" aria-label="Anderen Tag wählen">Heute</button>')+'<label class="vh" for="bw-n">Gewicht in kg</label><div class="bwqi"><input id="bw-n" inputmode="decimal" enterkeyhint="done" autocomplete="off" placeholder="'+(last?nf(last.v):'80')+'" value="'+(cur!=null?nf(cur):'')+'"><span>kg</span></div><button class="btn pri" data-a="bwadd" data-in="bw-n">'+(cur!=null?'Ändern':'Speichern')+'</button></div>';
+  var qh=ro?'':'<div class="bwq">'+(ui.bwDOpen?'<label class="vh" for="bw-d">Datum</label><input id="bw-d" type="date" max="'+td+'" value="'+wd+'">':'<button class="btn bwdb" data-a="bwdo" aria-label="Anderen Tag wählen">Heute</button>')+'<label class="vh" for="bw-n">Gewicht in kg</label><div class="bwqi"><input id="bw-n" inputmode="decimal" enterkeyhint="done" autocomplete="off" placeholder="'+(last?nf(last.v):'80')+'" value="'+(cur!=null?nf(cur):'')+'"><span>kg</span></div><button class="btn pri" data-a="bwadd" data-in="bw-n">'+(cur!=null?'Ändern':'Speichern')+'</button></div>';
   if(last){
     var from=rg==="all"?TP[0].d:add(td,-(+rg)),pts=TP.filter(function(x){return x.d>=from;});if(pts.length<2)pts=TP.slice(-2);
     var f0=pts[0],chg=Math.round((last.t-f0.t)*10)/10,lo=Math.min.apply(null,pts.map(function(x){return x.v;})),hi=Math.max.apply(null,pts.map(function(x){return x.v;}));
     var good=R.ok&&(g.mode==="cut"?R.wk<=-0.1:g.mode==="bulk"?R.wk>=0.05:Math.abs(R.wk)<=0.2);
     h+='<div class="nwh"><div class="nwbig"><b>'+nf(last.t)+'</b><span>kg Trend</span></div><div class="nwmeta">'+(R.ok?'<span class="nwbd'+(good?' pos':'')+'">'+(R.wk>0?'↗ +':R.wk<0?'↘ −':'→ ±')+nf(Math.abs(R.wk))+' kg/Woche</span>':'')+'<small class="m">Waage '+nf(last.v)+' kg · '+esc(relDay(last.d)||fmt(last.d))+(last.meal?' · nach dem Essen':'')+'</small></div></div>';
     if(TP.length>1)h+=nWChart(pts,{h:190,goal:g.mode!=="keep"?g.tw:null,aria:"Gewichtsverlauf"});
+    /* Eintragen zwischen Grafik und Kennzahlen */
+    h+=qh;
     h+='<div class="nws nws6">'+[["Start",nf(f0.t),fmt(f0.d)],["Änderung",(chg>0?'+':chg<0?'−':'±')+nf(Math.abs(chg)),"im Zeitraum"],["Pro Woche",R.ok?(R.wk>0?'+':R.wk<0?'−':'±')+nf(Math.abs(R.wk)):'–',"Trend"],["Tief",nf(lo),""],["Hoch",nf(hi),""],["Wiegungen",String(pts.length),""]].map(function(x,i){return '<div><span class="lbl">'+x[0]+'</span><b>'+x[1]+(i<5&&x[1]!=='–'?'<small> kg</small>':'')+'</b>'+(x[2]?'<small class="m">'+x[2]+'</small>':'')+'</div>';}).join("")+'</div>';
     h+=nWeekCheck(T);
     if(g.tw&&g.mode!=="keep"){
@@ -4566,7 +4568,7 @@ function nWeightCard(T){
       return '<div class="bwr"><span class="bwdt"><b>'+WD[P(x.d).getDay()]+' '+fmt(x.d)+'</b><small>'+(tm?String(tm.getHours()).padStart(2,"0")+':'+String(tm.getMinutes()).padStart(2,"0")+' Uhr':'')+'</small></span><span class="bwtag '+(x.meal?'meal':'fast')+'">'+(x.meal?'satt −0,6':'nüchtern')+'</span><b class="bwv">'+nf(x.v)+'</b><span class="bwdf '+(df==null?'':df<0?'pos':df>0?'neg':'')+'">'+(df==null?'':(df>0?'+':df<0?'−':'±')+nf(Math.abs(df)))+'</span>'+(ro?'':'<button class="x" data-a="bwrm" data-d="'+x.d+'" aria-label="Wiegung vom '+fmt(x.d)+' löschen">✕</button>')+'</div>';}).join("")+'</div>'
       +(TP.length>10?'<button class="lnk" data-a="bwall">'+(ui.bwAll?'Weniger':'Alle '+TP.length+' anzeigen')+'</button>':'')
       +(ro?'':'<div class="bwfrom"><label for="bw-from">Zählt ab</label><input id="bw-from" type="date" max="'+td+'" value="'+esc(prefs.bwFrom||"")+'"><small class="m">Frühere Wiegungen bleiben gespeichert, zählen nur nicht.</small></div>')+'</details>';
-  }else h+='<p class="m" style="margin:10px 0 0;font-size:14px">Wieg dich morgens nüchtern, dann siehst du hier deinen Verlauf.</p>';
+  }else h+=qh+'<p class="m" style="margin:10px 0 0;font-size:14px">Wieg dich morgens nüchtern, dann siehst du hier deinen Verlauf.</p>';
   h+=ibMini();
   return h+'</section>';
 }
