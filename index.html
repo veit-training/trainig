@@ -1461,6 +1461,30 @@ main.vin>*:nth-child(2){animation-delay:.03s}main.vin>*:nth-child(3){animation-d
 .chip{background:var(--surface);border-color:var(--line)}
 .plh{margin:14px 4px -2px!important;font:600 12.5px/1 var(--f-body)!important;letter-spacing:.12em!important;text-transform:uppercase;color:var(--mute)!important}
 .plh::after,.plh::before{display:none!important}
+/* Übungen ohne Blau: neutral weiß, erledigt grün */
+.sets2 .row.cur{background:rgba(255,255,255,.045);box-shadow:inset 0 0 0 1px rgba(255,255,255,.22)}
+.sets2 .row.cur .no{background:#f2f3f5;color:#0b0c0e}
+.exnt{color:var(--mute)}
+.tmpg{stroke:#f2f3f5}.tmtx small{color:var(--mute)}
+.timer .tbtn.pri{background:#f2f3f5;border-color:#f2f3f5;color:#0b0c0e}
+/* Cardio schlicht, ohne Kreis */
+.cd3{margin-top:8px}
+.cd3m{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:14px;padding:10px;border-radius:16px;background:var(--raise)}
+.cd3m .btn{width:52px;height:52px;min-height:0;padding:0;font-size:24px;border-radius:14px;background:var(--surface)}
+.cd3v{text-align:center}.cd3v b{display:block;font:700 40px/1 var(--f-display);font-variant-numeric:tabular-nums}.cd3v small{font-size:12px;color:var(--mute);text-transform:uppercase;letter-spacing:.08em}
+.cd3b{margin-top:12px}.cd3b .btn svg{vertical-align:-3px}
+.cdo2{background:var(--surface);border-color:var(--line)}
+.cd2h .lbl{color:var(--mute)}
+/* Training beendet */
+.tidle{text-align:center;padding:26px 18px 18px}
+.tidi{width:64px;height:64px;margin:0 auto 12px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:var(--pos-bg);color:var(--pos)}
+.tidle h2{margin:0;font:700 24px var(--f-display)}
+.tidle>p{margin:4px 0 0;color:var(--mute);font-size:14px}
+.tidk{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:18px 0 6px}
+.tidk div{padding:10px 4px;border-radius:12px;background:var(--raise)}
+.tidk b{display:block;font:700 17px var(--f-display);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.tidk small{font-size:11px;color:var(--mute)}
+.tidle .tidn{margin:12px 0 4px;font-size:14px;color:var(--mute)}.tidn b{color:var(--ink)}
+.tidle .btn2{margin-top:14px}
 .sttl .tile::before{display:none}
 .sttl .tile{background:var(--surface);border:1px solid var(--line)}
 .tiles3>*,.tiles4>*{border-radius:16px}
@@ -2103,10 +2127,9 @@ function cdCard(k,d){
   var parts=String(c.n).split("·").map(function(x){return x.trim();}).filter(Boolean),ttl=parts.shift()||"Cardio";
   return '<article class="card cdo2'+(done?' done':'')+'">'
     +'<div class="cd2h"><span class="lbl">'+(done?'Cardio erledigt':'Zum Abschluss · Cardio')+'</span>'+(ro?'':'<button class="gbtn" data-a="cdedit" data-k="'+k+'" aria-label="Cardio anpassen">'+svgI("tune",18)+'</button>')+'</div>'
-    +'<div class="cd2m"><div class="cd2r"><svg viewBox="0 0 100 100" aria-hidden="true"><defs><linearGradient id="cdg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffb347"/><stop offset="1" stop-color="#ff5e62"/></linearGradient></defs><circle cx="50" cy="50" r="44" class="cd2t"/><circle cx="50" cy="50" r="44" class="cd2p" style="stroke-dasharray:'+C.toFixed(1)+';stroke-dashoffset:'+(C*(1-fr)).toFixed(1)+'"/></svg><div><b>'+m+'</b><small>Min</small></div></div>'
-    +'<div class="cd2i"><b>'+esc(ttl)+'</b>'+(parts.length?'<div class="cd2c">'+parts.map(function(p){return '<span>'+esc(p)+'</span>';}).join("")+'</div>':'')+'<small>Ziel '+c.lo+(c.hi>c.lo?'–'+c.hi:'')+' Min</small></div></div>'
-    +(ro?'':'<div class="cd2b"><div class="stp"><button class="btn sm" data-a="cdm" data-v="-1" aria-label="Eine Minute weniger">−</button><button class="btn sm" data-a="cdm" data-v="1" aria-label="Eine Minute mehr">+</button></div>'
-      +(done?'<button class="btn sm ghost" data-a="cdok">Zurücksetzen</button>':'<button class="btn sm" data-a="rest" data-s="'+(m*60)+'" data-l="Cardio · '+esc(ttl)+'">'+svgI("clock",15)+' Timer '+m+':00</button><button class="btn sm pri" data-a="cdok">'+svgI("check",15)+' Erledigt</button>')+'</div>')+'</article>';
+    +'<div class="cd3"><div class="cd2i"><b>'+esc(ttl)+'</b>'+(parts.length?'<div class="cd2c">'+parts.map(function(p){return '<span>'+esc(p)+'</span>';}).join("")+'</div>':'')+'<small>Ziel '+c.lo+(c.hi>c.lo?'–'+c.hi:'')+' Min</small></div></div>'
+    +'<div class="cd3m">'+(ro?'':'<button class="btn" data-a="cdm" data-v="-1" aria-label="Eine Minute weniger">−</button>')+'<div class="cd3v"><b>'+m+'</b><small>Minuten</small></div>'+(ro?'':'<button class="btn" data-a="cdm" data-v="1" aria-label="Eine Minute mehr">+</button>')+'</div>'
+    +(ro?'':'<div class="btn2 cd3b">'+(done?'<button class="btn ghost" data-a="cdok">Zurücksetzen</button>':'<button class="btn" data-a="rest" data-s="'+(m*60)+'" data-l="Cardio · '+esc(ttl)+'">'+svgI("clock",16)+' Timer starten</button><button class="btn pri" data-a="cdok">'+svgI("check",16)+' Erledigt</button>')+'</div>')+'</article>';
 }
 function cdCardOld(k,d){
   var c=cdOf(k),done=getCd(d),m=done||ui.cdM||c.lo;
@@ -5032,10 +5055,19 @@ function rTrain(){
   if(diff>0)h+='<div class="banner"><b>Du trägst für den '+fmt(d)+' nach.</b> Alles, was du jetzt einträgst, wird für diesen Tag gespeichert, nicht für heute.</div>';
   if(!k)return h+(ro?'<div class="card empty"><p class="m">An diesem Tag ist kein Training eingetragen.</p></div>':pickUI(d));
   var list=exList(k),hint=kHint(k);
-  h+='<div class="titl"><div><h2>'+esc(kTitle(k))+'</h2><p>'+esc((hint?hint+' · ':'')+list.length+(list.length===1?' Übung':' Übungen'))+'</p></div>'+(ro||isDoneDay(d)&&ixr.by[d]?'':'<button class="btn sm" data-a="wkswitch" aria-expanded="'+!!ui.wkPick+'">Wechseln</button>')+'</div>';
+  /* Nach „Beenden“: kein Training mehr offen, nur ein ruhiger Abschluss-Bildschirm */
+  if(isDoneDay(d)&&(ixr.by[d]||getCd(d))){
+    var dI0=dayInfo(d,ixr),prs0=0;prData().list.forEach(function(p){if(p.d===d)prs0++;});
+    var rcN=recommend(),nb=rcN&&rcN.best&&rcN.best.k!==k?rcN.best:null;
+    h+='<section class="card tidle"><span class="tidi">'+svgI("check",30)+'</span><h2>Training beendet</h2><p>'+esc(kTitle(k))+' · '+esc(diff===0?'heute':diff===1?'gestern':fmt(d))+'</p>'
+      +'<div class="tidk"><div><b>'+(dI0.dur?fDur(dI0.dur):'–')+'</b><small>Dauer</small></div><div><b>'+dI0.sets+'</b><small>Sätze</small></div><div><b>'+fVol(dI0.vol)+'</b><small>Volumen</small></div><div><b>'+prs0+'</b><small>Rekorde</small></div></div>'
+      +(nb&&diff===0?'<p class="tidn">Als Nächstes: <b>'+esc(kTitle(nb.k))+'</b></p>':'')
+      +'<div class="btn2"><button class="btn" data-a="dayopen" data-d="'+d+'">Ansehen</button>'+(ro?'':'<button class="btn" data-a="treopen">Bearbeiten</button>')+'</div></section>';
+    return h;
+  }
+  h+='<div class="titl"><div><h2>'+esc(kTitle(k))+'</h2><p>'+esc((hint?hint+' · ':'')+list.length+(list.length===1?' Übung':' Übungen'))+'</p></div>'+(ro?'':'<button class="btn sm" data-a="wkswitch" aria-expanded="'+!!ui.wkPick+'">Wechseln</button>')+'</div>';
   if(ui.wkPick&&!ro)h+=pickUI(d);
-  /* Nach „Beenden“: aufgeräumte Zusammenfassung statt der Eingabefelder */
-  if(isDoneDay(d)&&ixr.by[d]){
+  if(false){
     var dI=dayInfo(d,ixr),ents=ixr.by[d]||[],prs={};prData().list.forEach(function(p){if(p.d===d)prs[p.n]=1;});
     h+='<section class="card tdone2"><div class="tdh"><span class="tdi">'+svgI("check",22)+'</span><div><b>Training abgeschlossen</b><small>'+esc(longDate(d))+'</small></div></div>'
       +'<div class="tdk"><div><b>'+(dI.dur?fDur(dI.dur):'–')+'</b><small>Dauer</small></div><div><b>'+dI.sets+'</b><small>Sätze</small></div><div><b>'+fVol(dI.vol)+'</b><small>Volumen</small></div><div><b>'+Object.keys(prs).length+'</b><small>Rekorde</small></div></div>'
