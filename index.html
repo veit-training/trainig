@@ -1485,6 +1485,9 @@ main.vin>*:nth-child(2){animation-delay:.03s}main.vin>*:nth-child(3){animation-d
 .tidk b{display:block;font:700 17px var(--f-display);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.tidk small{font-size:11px;color:var(--mute)}
 .tidle .tidn{margin:12px 0 4px;font-size:14px;color:var(--mute)}.tidn b{color:var(--ink)}
 .tidle .btn2{margin-top:14px}
+.tdmini{display:flex;align-items:center;gap:12px;padding:14px 16px}
+.tdmini .tidi{width:40px;height:40px;margin:0;flex:none}
+.tdmini>div{flex:1;min-width:0}.tdmini b{display:block;font:700 16px var(--f-display)}.tdmini small{display:block;font-size:12.5px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .sttl .tile::before{display:none}
 .sttl .tile{background:var(--surface);border:1px solid var(--line)}
 .tiles3>*,.tiles4>*{border-radius:16px}
@@ -5058,6 +5061,11 @@ function rTrain(){
   /* Nach „Beenden“: kein Training mehr offen, nur ein ruhiger Abschluss-Bildschirm */
   if(isDoneDay(d)&&(ixr.by[d]||getCd(d))){
     var dI0=dayInfo(d,ixr),prs0=0;prData().list.forEach(function(p){if(p.d===d)prs0++;});
+    /* Heute: zurück auf den Start-Bildschirm mit den vorgeschlagenen Einheiten, oben nur ein kleiner Hinweis */
+    if(diff===0&&!ro){
+      h+='<section class="card tdmini"><span class="tidi">'+svgI("check",20)+'</span><div><b>Heute erledigt</b><small>'+esc(kTitle(k))+' · '+dI0.sets+(dI0.sets===1?' Satz':' Sätze')+(dI0.dur?' · '+fDur(dI0.dur):'')+'</small></div><button class="btn sm" data-a="dayopen" data-d="'+d+'">Ansehen</button></section>';
+      return h+pickUI(d);
+    }
     var rcN=recommend(),nb=rcN&&rcN.best&&rcN.best.k!==k?rcN.best:null;
     h+='<section class="card tidle"><span class="tidi">'+svgI("check",30)+'</span><h2>Training beendet</h2><p>'+esc(kTitle(k))+' · '+esc(diff===0?'heute':diff===1?'gestern':fmt(d))+'</p>'
       +'<div class="tidk"><div><b>'+(dI0.dur?fDur(dI0.dur):'–')+'</b><small>Dauer</small></div><div><b>'+dI0.sets+'</b><small>Sätze</small></div><div><b>'+fVol(dI0.vol)+'</b><small>Volumen</small></div><div><b>'+prs0+'</b><small>Rekorde</small></div></div>'
@@ -5410,7 +5418,7 @@ document.addEventListener("click",function(ev){
   }
   else if(a==="settings"){openSheet("set");}
   else if(a==="shut"){var wasSum=ui.sheet==="sum";ui.sheet=null;ui.sum=null;ui.cfg=null;ui.cfgSw=false;ui.rmArm=false;ui.clrArm=null;render();if(wasSum)window.scrollTo(0,0);}
-  else if(a==="sumdone"){nav(function(){ui.sheet=null;ui.sum=null;ui.view="h";render();window.scrollTo(0,0);},-1);}
+  else if(a==="sumdone"){ui.sheet=null;ui.sum=null;ui.view="t";render();window.scrollTo(0,0);}
   else if(a==="hday"){var hd0=t.getAttribute("data-d");if(dateIndex().by[hd0]){ui.dayD=hd0;openSheet("day");}else if(!ro)nav(function(){openDay(hd0);render();window.scrollTo(0,0);},1);}
   else if(a==="dayopen"){flushDrafts();ui.dayD=t.getAttribute("data-d");openSheet("day");}
   else if(a==="treopen"){ui.reopen=ui.tdate;render();}
@@ -5418,7 +5426,7 @@ document.addEventListener("click",function(ev){
   else if(a==="hgo"||a==="calgo"){var gd=t.getAttribute("data-d");if(a==="hgo")ui.reopen=gd;nav(function(){openDay(gd);render();window.scrollTo(0,0);},tabIx("t")-tabIx(ui.view));}
   else if(a==="start"){var sk=t.getAttribute("data-k");nav(function(){startWorkout(sk);render();window.scrollTo(0,0);},tabIx("t")-tabIx(ui.view));}
   else if(a==="wkset"){
-    flushDrafts();ui.tkey=t.getAttribute("data-k");ui.wkPick=false;ui.addOpen=null;draft={};extra={};
+    flushDrafts();if(isDoneDay(ui.tdate))setDone(ui.tdate,false);ui.reopen=null;ui.tkey=t.getAttribute("data-k");ui.wkPick=false;ui.addOpen=null;draft={};extra={};
     if(!ro){setSel(ui.tdate,ui.tkey);if(ui.tdate===today())startSess(ui.tdate);persist();}
     render();window.scrollTo(0,0);
   }
@@ -5471,7 +5479,7 @@ document.addEventListener("click",function(ev){
       if(doneD[fd])setDone(fd,false);
       if(getSel(fd))setSel(fd,null);
       stopT();persist();
-      nav(function(){ui.view="h";render();window.scrollTo(0,0);},-1);
+      ui.tkey=null;ui.wkPick=false;ui.view="t";render();window.scrollTo(0,0);
       toast("Nichts eingetragen, Training verworfen");return;
     }
     var dur=null;
