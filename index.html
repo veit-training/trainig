@@ -9,8 +9,8 @@
 <meta name="apple-mobile-web-app-title" content="Training">
 <meta name="theme-color" content="#000000">
 <meta name="format-detection" content="telephone=no">
-<link rel="apple-touch-icon" href="icon-180.png">
-<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-180.png?v=2">
+<link rel="icon" type="image/png" href="icon-192.png?v=2">
 <link rel="manifest" href="manifest.webmanifest">
 <style>:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px);-webkit-text-size-adjust:100%}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#000;color:#eceef0}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style><title>Trainings-Tracker</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -814,16 +814,16 @@ button,a,[data-a]{touch-action:manipulation}
 .btn:active,.chip:active,.seg button:active,.hday:active,.gear:active,.cd:active,.rgr:active,.rmini:active{transform:scale(.965)}
 .tbi{transition:background-color .25s ease,transform .15s ease}
 .tabbar button:active .tbi{transform:scale(.88)}
-main.vin{animation:vin .32s cubic-bezier(.25,.8,.25,1) both}
-@keyframes vin{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+main.vin{animation:vin .46s cubic-bezier(.22,.8,.2,1) both}
+@keyframes vin{from{opacity:0;transform:translateY(12px) scale(.995)}to{opacity:1;transform:none}}
 /* Weicher Seitenwechsel: alte Ansicht gleitet leicht weg und blendet aus, neue blendet ein. Leisten unten bleiben ruhig stehen. */
-::view-transition-old(root),::view-transition-new(root){animation-duration:.26s;animation-timing-function:cubic-bezier(.3,.7,.2,1)}
+::view-transition-old(root),::view-transition-new(root){animation-duration:.42s;animation-timing-function:cubic-bezier(.22,.8,.2,1)}
 ::view-transition-old(root){animation-name:vtOut}
 ::view-transition-new(root){animation-name:vtIn}
-@keyframes vtOut{to{opacity:0;transform:translateX(-14px)}}
-@keyframes vtIn{from{opacity:0;transform:translateX(14px)}}
-@keyframes vtOutB{to{opacity:0;transform:translateX(14px)}}
-@keyframes vtInB{from{opacity:0;transform:translateX(-14px)}}
+@keyframes vtOut{to{opacity:0;transform:translateX(-36px) scale(.985)}}
+@keyframes vtIn{from{opacity:0;transform:translateX(36px) scale(.985)}}
+@keyframes vtOutB{to{opacity:0;transform:translateX(36px) scale(.985)}}
+@keyframes vtInB{from{opacity:0;transform:translateX(-36px) scale(.985)}}
 :root[data-dir="back"]::view-transition-old(root){animation-name:vtOutB}
 :root[data-dir="back"]::view-transition-new(root){animation-name:vtInB}
 .tabbar{view-transition-name:tabbar}
@@ -1294,6 +1294,7 @@ input,select{border-radius:12px}
 /* Gewicht eintragen */
 .bwq{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:8px;margin:0 0 12px}
 .bwq input[type=date]{width:auto;min-width:0;max-width:150px;font-size:15px}
+.bwdb{min-height:44px;padding:0 14px;font-weight:700}
 .bwqi{position:relative}.bwqi input{padding-right:34px;font:700 18px var(--f-display);text-align:center}
 .bwqi span{position:absolute;right:12px;top:50%;transform:translateY(-50%);font-size:12px;color:var(--mute)}
 .nws6{grid-template-columns:repeat(3,minmax(0,1fr))}
@@ -1336,7 +1337,20 @@ input,select{border-radius:12px}
 .rgr2{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;width:100%;padding:10px 4px;border:0;border-top:1px solid color-mix(in srgb,var(--line) 60%,transparent);background:none;color:var(--ink);font:inherit;text-align:left;cursor:pointer}
 .rgoal .rgr2:first-of-type{border-top:0}
 .rgr2 b{display:block;font-size:14.5px}.rgr2 small{font-size:12px;color:var(--pos);font-weight:600}
-.rgk{font:700 20px var(--f-display);font-variant-numeric:tabular-nums}.rgk small{font-size:11px;color:var(--mute);font-weight:600}</style>
+.rgk{font:700 20px var(--f-display);font-variant-numeric:tabular-nums}.rgk small{font-size:11px;color:var(--mute);font-weight:600}/* Ruhetage, Startknöpfe, sanfte Karten (29.11.) */
+.hgo2{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}
+.hgo2 .btn{gap:6px}
+.hday.rs:not(.tr) i{display:block;background:var(--mute);opacity:.5}
+.hday.rx:not(.tr){border-style:dashed}
+.hday.rx:not(.tr) i{background:var(--wacc);opacity:1}
+button.cd.rs:not(.tr){color:var(--mute);background:transparent;border:1px dashed color-mix(in srgb,var(--line) 80%,transparent)}
+button.cd.rx:not(.tr){border-color:var(--wacc);color:var(--wacc)}
+main.vin>*{animation:cardIn .5s cubic-bezier(.22,.8,.2,1) both}
+main.vin>*:nth-child(2){animation-delay:.03s}main.vin>*:nth-child(3){animation-delay:.06s}main.vin>*:nth-child(4){animation-delay:.09s}main.vin>*:nth-child(5){animation-delay:.12s}main.vin>*:nth-child(n+6){animation-delay:.15s}
+@keyframes cardIn{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.tabbar button{transition:color .3s ease}
+.tbi{transition:background-color .35s ease,transform .25s cubic-bezier(.3,1.4,.5,1)}
+@media (prefers-reduced-motion:reduce){main.vin>*{animation:none!important}}</style>
 <script>window.__t0=Date.now();try{var tt=JSON.parse(localStorage.getItem("trainings-tracker-ui")||"{}");document.documentElement.setAttribute("data-look",tt.look==="light"||tt.look==="auto"?tt.look:"dark");}catch(e){document.documentElement.setAttribute("data-look","dark");}</script>
 
 </head>
@@ -1552,6 +1566,8 @@ function cleanWeeks(src){
     /* cd = Cardio-Minuten pro Datum */
     var cc=obj(v.cd),c2={};Object.keys(cc).forEach(function(d){var m=+cc[d];if(DRE.test(d)&&isFinite(m)&&m>0&&m<=300)c2[d]=Math.round(m);});
     if(Object.keys(c2).length)w.cd=c2;
+    /* r = bewusst eingetragene Ruhetage */
+    var rr=obj(v.r),r2={};Object.keys(rr).forEach(function(d){if(DRE.test(d)&&rr[d])r2[d]=1;});if(Object.keys(r2).length)w.r=r2;
     if(v.v)w.v=1;
     out[k]=w;
   });
@@ -1931,24 +1947,33 @@ function targets(n,it,l,tot,lr){
 function warmKg(l){if(!l)return null;var w=stat(l).top[0];if(!(w>0))return null;var h=w*.5;return w<20?Math.round(h*2)/2:Math.round(h/2.5)*2.5;}
 function dateIndex(){return memo("ix",dateIndex0);}
 function dateIndex0(){
-  var by={},sk={};
+  var by={},sk={},rest={};
   Object.keys(log).forEach(function(n){log[n].forEach(function(x){(by[x.d]=by[x.d]||[]).push([n,x.s,x.u||0]);});});
   Object.keys(by).forEach(function(d){by[d].sort(function(a,b){return a[2]-b[2];});});
-  Object.keys(weeks).forEach(function(w){var k=weeks[w].k;if(k)Object.keys(k).forEach(function(d){sk[d]=k[d];});});
-  return {by:by,sk:sk};
+  Object.keys(weeks).forEach(function(w){var k=weeks[w].k;if(k)Object.keys(k).forEach(function(d){sk[d]=k[d];});var r=weeks[w].r;if(r)Object.keys(r).forEach(function(d){rest[d]=1;});});
+  return {by:by,sk:sk,rest:rest};
 }
 /* Wochen-Objekt ändern, ohne andere Felder (Notiz, Dauer, gewählte Einheit) zu verlieren. */
 function weekSet(m,patch){
   bump();
   var o=weeks[m]||{},w={c:o.c?1:0,n:o.n||"",t:Date.now()};
-  if(o.k)w.k=clone(o.k);if(o.du)w.du=clone(o.du);if(o.p)w.p=clone(o.p);if(o.cd)w.cd=clone(o.cd);if(o.v)w.v=1;
+  if(o.k)w.k=clone(o.k);if(o.du)w.du=clone(o.du);if(o.p)w.p=clone(o.p);if(o.cd)w.cd=clone(o.cd);if(o.r)w.r=clone(o.r);if(o.v)w.v=1;
   Object.keys(patch).forEach(function(p){if(patch[p]===undefined||patch[p]===null)delete w[p];else w[p]=patch[p];});
   if(w.k&&!Object.keys(w.k).length)delete w.k;
   if(w.du&&!Object.keys(w.du).length)delete w.du;
   if(w.p&&!Object.keys(w.p).length)delete w.p;
   if(w.cd&&!Object.keys(w.cd).length)delete w.cd;
+  if(w.r&&!Object.keys(w.r).length)delete w.r;
   weeks[m]=w;mark(m.slice(0,4));
 }
+/* Ruhetage: bewusst eingetragen (weeks[Mo].r) oder automatisch für vergangene Tage ohne Training */
+function setRest(d,on){var w=mon(d),o=weeks[w]||{},r=clone(o.r||{});if(on)r[d]=1;else delete r[d];weekSet(w,{r:r});persist();}
+function restKind(d,ix){ix=ix||dateIndex();if(ix.by[d])return null;if(ix.rest[d])return "rest";var f=Object.keys(ix.by).sort()[0];return f&&d>f&&d<today()?"auto":null;}
+document.addEventListener("click",function(ev){
+  var t=ev.target.closest?ev.target.closest("[data-a]"):null;if(!t||t.disabled||ro)return;var a=t.getAttribute("data-a");
+  if(a==="restday"){var d=t.getAttribute("data-d")||today();setRest(d,true);render();toast("Ruhetag eingetragen. Gute Erholung!");}
+  else if(a==="restun"){var d2=t.getAttribute("data-d")||today();setRest(d2,false);render();toast("Ruhetag entfernt");}
+});
 /* Cardio am Ende einer Einheit */
 function cdOf(k){return (PX.cd||{})[k]||null;}
 function cdCard(k,d){
@@ -2377,7 +2402,7 @@ var RT=[0,.35,.55,.75,.95,1.15,1.4,1.7,2.0],RN=["I","II","III"];
    Kurzhanteln und einarmige Kabelübungen zählen pro Hantel bzw. pro Arm, Langhantel und Maschinen mit dem ganzen Gewicht.
    Bei Dips und Klimmzügen ist das eingetragene Gewicht Zusatzgewicht: gerechnet wird Körpergewicht + Zusatz. */
 var REF={"Brustpresse (Maschine)":1.15,"Schrägbank-Brustpresse (Maschine)":.95,"Butterfly (Maschine)":1.0,"Kabel-Flys":.45,"Kabel obere und untere brust":.45,"Kabel-Flys von oben":.45,"Kabel-Flys von unten":.4,"Dip-Maschine (sitzend)":1.2,"Dips":1.55,"Multipresse mit sitz":.9,
-  "Schulterpresse (Maschine)":.9,"Seitheben (Maschine)":.2,"Kabel-Seitheben":.16,"Kabel-Seitheben einarmig":.2,"Frontheben (Kabel)":.2,"Reverse Fly (Maschine)":.8,"Reverse Fly (Kabel)":.2,"Hintere Schulter":.95,"Face Pulls":.5,
+  "Schulterpresse (Maschine)":.9,"Seitheben (Maschine)":.2,"Kabel-Seitheben":.14,"Kabel-Seitheben einarmig":.2,"Frontheben (Kabel)":.2,"Reverse Fly (Maschine)":.8,"Reverse Fly (Kabel)":.2,"Hintere Schulter":.95,"Face Pulls":.5,
   "Trizepsdrücken (Kabel)":.65,"Overhead-Trizeps (Kabel)":.45,"Trizepsdrücken einarmig (Kabel)":.25,"Trizeps-Maschine":.7,"Kabel-Kickbacks":.15,"Trizeps an Maschinen mit silbernen white Balls":.55,"Trizeps Maschine white balls":.55,
   "Latziehen weit":1.0,"Latziehen eng":1.0,"Latziehen Untergriff":1.0,"Rudern (Maschine/Kabel)":1.05,"Brustgestütztes Rudern (Maschine)":1.05,"Rudern eng":1.05,"Einarmiges Kabelrudern":.5,"Gerades Armziehen (Kabel)":.45,"T Row":1.05,"Assistierte Klimmzüge (Maschine)":1.0,
   "Bizeps-Curls (Kabel)":.5,"Preacher-Curl (Maschine)":.55,"Hammercurls (Kabel)":.4,"Bizeps-Curl (Maschine)":.55,"Einarmiger Kabelcurl":.25,"Kabelcurl am hohen Kabel":.25,"Bizeps-Curls (im sitzen Kurzhantel)":.27,"Hammer curls kurzhantel im sitzen":.29,"Hammercurls im sitzen kurzhantel":.29,"breite hantel im stehen":.58,"Bizeps breite Hantel im stehen":.58,
@@ -3024,8 +3049,15 @@ function nav(fn,dir){
   document.documentElement.setAttribute("data-dir",dir<0?"back":"fwd");
   try{var vt=document.startViewTransition(run);if(vt&&vt.finished)vt.finished.catch(function(){});if(vt&&vt.ready)vt.ready.catch(function(){});}catch(e){run();}
   /* Sicherheitsnetz: Kommt der Browser nicht zum Überblenden, wird trotzdem sofort gewechselt. */
-  setTimeout(run,160);
+  setTimeout(run,260);
 }
+/* Seitlich wischen wechselt zum nächsten/vorigen Reiter (nicht in Listen, Diagrammen, Eingaben oder an der 3D-Figur) */
+(function(){var sx=0,sy=0,st=0,ok=false;
+  document.addEventListener("touchstart",function(e){ok=false;if(e.touches.length!==1||ui.sheet)return;var t=e.target;if(t.closest&&t.closest('input,textarea,select,canvas,button.hit,[data-sx],.altrow,.heat,.chart,.nfcat,.ibdates,.hstrip,.seg,.dock,.tabbar,.timer'))return;ok=true;sx=e.touches[0].clientX;sy=e.touches[0].clientY;st=Date.now();},{passive:true});
+  document.addEventListener("touchend",function(e){if(!ok)return;ok=false;var t=e.changedTouches[0],dx=t.clientX-sx,dy=t.clientY-sy;if(Date.now()-st>650||Math.abs(dx)<70||Math.abs(dy)>Math.abs(dx)*.55)return;
+    var cur=ui.view==="k"?"e":ui.view,i=-1;TABS.forEach(function(x,j){if(x[0]===cur)i=j;});var j=i+(dx<0?1:-1);if(i<0||j<0||j>=TABS.length)return;var nv=TABS[j][0];
+    nav(function(){ui.view=nv;ui.sheet=null;ui.addOpen=null;ui.rename=null;ui.wkPick=false;if(nv==="t"&&!ui.tkey)ui.tkey=viewKey(ui.tdate);render();window.scrollTo(0,0);},dx<0?1:-1);},{passive:true});
+})();
 function tabIx(v){if(v==="k")return 3.5;for(var i=0;i<TABS.length;i++)if(TABS[i][0]===v)return i;return 0;}
 function render(){
   needRender=false;
@@ -3073,7 +3105,7 @@ function rHome(){
   var td=today(),ix=dateIndex(),m0=mon(td),st=streakInfo(ix),cnt=st.c[m0]||0,h='',strip='';
   h+=vhead(greet(),esc(longDate(td))+' · KW '+kw(td));
   for(var i=0;i<7;i++){
-    var d=add(m0,i),tr=!!ix.by[d],cls="hday"+(tr?" tr":"")+(d===td?" td":"")+(d>td?" off":"");
+    var d=add(m0,i),tr=!!ix.by[d],rk=restKind(d,ix),cls="hday"+(tr?" tr":"")+(rk?" rs"+(rk==="rest"?" rx":""):"")+(d===td?" td":"")+(d>td?" off":"");
     strip+='<button class="'+cls+'" data-a="hday" data-d="'+d+'"'+(d>td?' disabled':'')+' aria-label="'+WDL[P(d).getDay()]+', '+fmt(d)+(tr?', Training eingetragen':'')+(d===td?', heute':'')+'"><span>'+(d===td?'Heute':WD[P(d).getDay()])+'</span><b>'+(+d.slice(8,10))+'</b><i></i></button>';
   }
   var wkSets=0,wkVol=0;
@@ -3117,18 +3149,25 @@ function heroCard(ix){
     return h+'</section>';
   }
   var rc=recommend(),b=rc.best,R=rc.R;
+  /* Bewusster Ruhetag heute */
+  if(ix.rest[td]){
+    var nb=b?readiness(b.k,R):null;
+    return h+'<div class="top"><div><p class="lbl">Heute · '+esc(longDate(td))+'</p><h2>Ruhetag</h2></div><span class="pill ok">'+svgI("moon",14)+'Pause</span></div>'
+      +'<div class="rest"><span class="ri">'+svgI("moon",26)+'</span><p class="m" style="font-size:14.5px">Erholung läuft. '+(b?'Morgen passt <b style="color:var(--ink)">'+esc(kTitle(b.k))+'</b> ('+Math.round(nb.r*100)+' % erholt).':'')+'</p></div>'
+      +(ro?'':'<button class="btn wide" data-a="restun">Doch trainieren</button>')+'</section>';
+  }
   if(!b)return h+'<div class="top"><div><p class="lbl">Heute</p><h2>Kein Plan</h2></div></div><p class="m" style="margin:0">Lege im Tab „Plan“ eine Einheit an.</p>'+(ro?'':'<button class="btn wide" data-a="view" data-v="p">Zum Plan</button>')+'</section>';
   if(rc.rest){
     var mi=b.rd.minId;
     h+='<div class="top"><div><p class="lbl">Heute · '+esc(longDate(td))+'</p><h2>Lieber Pause</h2></div><span class="pill warn">Erholung</span></div>'
-      +'<div class="rest"><span class="ri">'+svgI("moon",26)+'</span><p class="m" style="font-size:14.5px">Deine Muskeln sind noch nicht erholt. '+(mi?esc(MUS15[mi][0])+' ist in ca. '+fHours(R.m[mi].left)+' wieder bereit. ':'')+'Muskeln wachsen in der Pause.</p></div>';
+      +'<div class="rest"><span class="ri">'+svgI("moon",26)+'</span><p class="m" style="font-size:14.5px">Deine Muskeln sind noch nicht erholt. '+(mi?esc(MUS15[mi][0])+' ist in ca. '+fHours(R.m[mi].left)+' wieder bereit. ':'')+'Muskeln wachsen in der Pause.</p></div>'+(ro?'':'<button class="btn pri wide" data-a="restday">'+svgI("moon",17)+'Heute Ruhetag eintragen</button>');
   }else{
     var list=planList(b.k),hint2=kHint(b.k);
     h+='<div class="top"><div><p class="lbl">Empfohlen für heute</p><h2>'+esc(kTitle(b.k))+'</h2>'+(hint2?'<p class="hint">'+esc(hint2)+'</p>':'')+'</div>'+pring(b.rd.r,60)+'</div>'
       +gChips(b.k,R)
       +'<div class="meta"><span>'+list.length+' Übungen</span><span>'+kSets(list)+' Sätze</span><span>'+svgI("clock",15)+'ca. '+estMin(list)+' Min</span>'+(b.last?'<span>zuletzt '+relAgo(b.last)+'</span>':'')+'</div>'
       +'<ul class="prev">'+list.slice(0,4).map(function(it){return '<li><span>'+esc(it.n)+'</span><span>'+it.s+'×'+it.lo+'–'+it.hi+'</span></li>';}).join("")+(list.length>4?'<li><span class="m">+ '+(list.length-4)+' weitere</span><span></span></li>':'')+'</ul>';
-    if(!ro)h+='<button class="btn pri wide lg" data-a="start" data-k="'+b.k+'">Training starten</button>';
+    if(!ro)h+='<div class="hgo2"><button class="btn pri lg" data-a="start" data-k="'+b.k+'">Training starten</button><button class="btn lg" data-a="restday">'+svgI("moon",17)+'Ruhetag</button></div>';
   }
   if(!ro)h+='<div class="alts"><p class="lbl">'+(rc.rest?'Trotzdem trainieren':'Oder lieber')+'</p><div class="altrow" data-sx="alt">'
     +rc.opts.filter(function(o){return rc.rest||o.k!==b.k;}).map(function(o){return altCard(o,false);}).join("")+(ALLK.indexOf(LEG)>-1?altCard(rc.leg,true):"")
@@ -4505,9 +4544,10 @@ document.addEventListener("click",function(ev){
 });
 function nWeightCard(T){
   var TP=nTrendPts(),td=today(),last=TP[TP.length-1],g=NU.g,R=nRate(21),rg=ui.nwR||"90",wd=ui.bwD&&ui.bwD<=td?ui.bwD:td,cur=BW[wd]&&BW[wd].v!=null?BW[wd].v:null;
-  var h='<section class="card nwc"><div class="ch"><h2>Gewicht</h2>'+(TP.length>1?'<div class="seg sm nrs" role="group" aria-label="Zeitraum">'+[["30","30 T"],["90","90 T"],["all","Alles"]].map(function(x){return '<button data-a="nwr" data-v="'+x[0]+'" aria-pressed="'+(rg===x[0])+'">'+x[1]+'</button>';}).join("")+'</div>':'')+'</div>';
+  var h='<section class="card nwc"><div class="ch"><h2>Gewicht</h2>'+(TP.length>1?'<div class="seg sm nrs" role="group" aria-label="Zeitraum">'+[["15","15 T"],["30","30 T"],["90","90 T"],["all","Alles"]].map(function(x){return '<button data-a="nwr" data-v="'+x[0]+'" aria-pressed="'+(rg===x[0])+'">'+x[1]+'</button>';}).join("")+'</div>':'')+'</div>';
   /* Eintragen: immer sichtbar, auch für andere Tage */
-  if(!ro)h+='<div class="bwq"><label class="vh" for="bw-d">Datum</label><input id="bw-d" type="date" max="'+td+'" value="'+wd+'"><label class="vh" for="bw-n">Gewicht in kg</label><div class="bwqi"><input id="bw-n" inputmode="decimal" enterkeyhint="done" autocomplete="off" placeholder="'+(last?nf(last.v):'80')+'" value="'+(cur!=null?nf(cur):'')+'"><span>kg</span></div><button class="btn pri" data-a="bwadd" data-in="bw-n">'+(cur!=null?'Ändern':'Speichern')+'</button></div>';
+  /* Datum ist automatisch heute; „Heute“ antippen wählt einen anderen Tag, nach dem Speichern geht es zurück auf heute */
+  if(!ro)h+='<div class="bwq">'+(ui.bwDOpen?'<label class="vh" for="bw-d">Datum</label><input id="bw-d" type="date" max="'+td+'" value="'+wd+'">':'<button class="btn bwdb" data-a="bwdo" aria-label="Anderen Tag wählen">Heute</button>')+'<label class="vh" for="bw-n">Gewicht in kg</label><div class="bwqi"><input id="bw-n" inputmode="decimal" enterkeyhint="done" autocomplete="off" placeholder="'+(last?nf(last.v):'80')+'" value="'+(cur!=null?nf(cur):'')+'"><span>kg</span></div><button class="btn pri" data-a="bwadd" data-in="bw-n">'+(cur!=null?'Ändern':'Speichern')+'</button></div>';
   if(last){
     var from=rg==="all"?TP[0].d:add(td,-(+rg)),pts=TP.filter(function(x){return x.d>=from;});if(pts.length<2)pts=TP.slice(-2);
     var f0=pts[0],chg=Math.round((last.t-f0.t)*10)/10,lo=Math.min.apply(null,pts.map(function(x){return x.v;})),hi=Math.max.apply(null,pts.map(function(x){return x.v;}));
@@ -4533,6 +4573,7 @@ function nWeightCard(T){
 document.addEventListener("click",function(ev){
   var t=ev.target.closest?ev.target.closest("[data-a]"):null;if(!t||t.disabled)return;var a=t.getAttribute("data-a");
   if(a==="bwall"){ui.bwAll=!ui.bwAll;ui.bwOpen=true;render();}
+  else if(a==="bwdo"){ui.bwDOpen=true;render();var di=$("bw-d");if(di)di.focus();}
   else if(a==="bwrm"&&!ro){var d=t.getAttribute("data-d");if(ui.bwDel!==d){ui.bwDel=d;t.textContent="Löschen?";t.classList.add("arm");return;}ui.bwDel=null;BW[d]={v:null,u:Date.now()};bwDirty=true;ui.bwOpen=true;persist();render();toast("Wiegung vom "+fmt(d)+" gelöscht");}
 });
 document.addEventListener("change",function(ev){
@@ -4973,8 +5014,8 @@ function calMonth(ix,y,mo,td){
   h+='<div class="cal">'+["Mo","Di","Mi","Do","Fr","Sa","So"].map(function(x){return '<span class="cw" aria-hidden="true">'+x+'</span>';}).join("");
   for(var i=0;i<off;i++)h+='<span></span>';
   for(var d=1;d<=dim;d++){
-    var ds=ym+"-"+String(d).padStart(2,"0"),cl="cd"+(ix.by[ds]?" tr":"")+(ds===td?" td":"");
-    h+='<button class="'+cl+'" data-a="cald" data-d="'+ds+'"'+(ds>td?' disabled':'')+' aria-pressed="'+(ds===ui.calSel)+'" aria-label="'+d+'. '+MN[mo]+(ix.by[ds]?', Training':'')+(ds===td?', heute':'')+'">'+d+'</button>';
+    var ds=ym+"-"+String(d).padStart(2,"0"),rk=restKind(ds,ix),cl="cd"+(ix.by[ds]?" tr":"")+(rk?" rs"+(rk==="rest"?" rx":""):"")+(ds===td?" td":"");
+    h+='<button class="'+cl+'" data-a="cald" data-d="'+ds+'"'+(ds>td?' disabled':'')+' aria-pressed="'+(ds===ui.calSel)+'" aria-label="'+d+'. '+MN[mo]+(ix.by[ds]?', Training':rk?', Ruhetag':'')+(ds===td?', heute':'')+'">'+d+'</button>';
   }
   return h+'</div></section>';
 }
@@ -4991,7 +5032,8 @@ function rCal(){
   var mdays=Object.keys(ix.by).filter(function(d){return d.slice(0,7)===ym2;}).sort().reverse();
   if(mdays.length)h+='<section class="card"><div class="ch"><h2>Trainings im '+MN[d2.getMonth()]+'</h2><span class="m">'+mdays.length+'</span></div><div class="sl">'+mdays.map(function(d){return sessRow(d,ix);}).join("")+'</div></section>';
   var sel=ui.calSel&&(ui.calSel.slice(0,7)===ym1||ui.calSel.slice(0,7)===ym2)?ui.calSel:null;
-  if(sel&&!ix.by[sel])h+='<div class="card"><div class="ch" style="margin-bottom:4px"><h2 style="font-size:17px">'+esc(longDate(sel))+'</h2></div><p class="m" style="margin:6px 0 0">'+(ix.sk[sel]?'Dieser Tag wurde damals als übersprungen markiert.':'Kein Training an diesem Tag.')+'</p>'+(!ro&&sel<=td?'<div style="margin-top:12px"><button class="btn sm" data-a="calgo" data-d="'+sel+'">Training nachtragen</button></div>':'')+'</div>';
+  if(sel&&!ix.by[sel]){var rks=restKind(sel,ix);h+='<div class="card crest"><div class="ch" style="margin-bottom:4px"><h2 style="font-size:17px">'+esc(longDate(sel))+'</h2>'+(rks?'<span class="pill ok">'+svgI("moon",13)+'Ruhetag</span>':'')+'</div><p class="m" style="margin:6px 0 0">'+(rks==="rest"?'Bewusst als Ruhetag eingetragen.':rks==="auto"?'Kein Training: zählt als Ruhetag.':ix.sk[sel]?'Damals übersprungen.':'Kein Training an diesem Tag.')+'</p>'
+    +(!ro&&sel<=td?'<div class="btnrow" style="margin-top:12px"><button class="btn sm" data-a="calgo" data-d="'+sel+'">Training nachtragen</button>'+(rks==="rest"?'<button class="btn sm ghost" data-a="restun" data-d="'+sel+'">Ruhetag entfernen</button>':'<button class="btn sm ghost" data-a="restday" data-d="'+sel+'">Als Ruhetag markieren</button>')+'</div>':'')+'</div>';}
   var B=[],nw=new Date();
   for(var k=5;k>=0;k--){var dd=new Date(nw.getFullYear(),nw.getMonth()-k,1),cc=cntM(ix,S(dd).slice(0,7))[0];B.push({l:MN[dd.getMonth()].slice(0,3),tl:MN[dd.getMonth()]+" "+dd.getFullYear(),v:cc,t:MN[dd.getMonth()]+" "+dd.getFullYear()+": "+cc+(cc===1?" Training":" Trainings")});}
   h+='<section class="card"><div class="ch"><h2>Trainings pro Monat</h2></div>'+barChart(B,{aria:"Trainings pro Monat, letzte 6 Monate",fmt:function(v){return NF0.format(v);},tick:function(v){return NF1.format(v);}})+tableTwin(B,"Monat","Trainings",function(v){return NF0.format(v);})+'</section>';
@@ -5300,7 +5342,7 @@ document.addEventListener("click",function(ev){
   else if(a==="bwadd"){
     var bi=$(t.getAttribute("data-in")||"bw-in"),bv=bi?num(bi.value):null;
     if(bv===null||bv<20||bv>400){toast("Bitte ein Gewicht zwischen 20 und 400 kg eingeben");if(bi)bi.focus();return;}
-    var bdi=$("bw-d"),bd=bdi&&DRE.test(bdi.value)&&bdi.value<=today()?bdi.value:today();BW[bd]={v:Math.round(bv*10)/10,u:Date.now()};bwDirty=true;persist();render();toast("Gewicht "+(bd===today()?"heute":"am "+fmt(bd))+": "+nf(Math.round(bv*10)/10)+" kg");
+    var bdi=$("bw-d"),bd=bdi&&DRE.test(bdi.value)&&bdi.value<=today()?bdi.value:today();BW[bd]={v:Math.round(bv*10)/10,u:Date.now()};bwDirty=true;ui.bwD=null;ui.bwDOpen=false;persist();render();toast("Gewicht "+(bd===today()?"heute":"am "+fmt(bd))+": "+nf(Math.round(bv*10)/10)+" kg");
   }
   else if(a==="bwlater"){prefs.bwSnooze=today();savePrefs();render();toast("Ich erinnere dich morgen wieder");}
   else if(a==="bwdel"){BW[today()]={v:null,u:Date.now()};bwDirty=true;persist();render();toast("Heutiger Gewichtseintrag gelöscht");}
