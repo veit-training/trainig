@@ -1488,6 +1488,17 @@ main.vin>*:nth-child(2){animation-delay:.03s}main.vin>*:nth-child(3){animation-d
 .tdmini{display:flex;align-items:center;gap:12px;padding:14px 16px}
 .tdmini .tidi{width:40px;height:40px;margin:0;flex:none}
 .tdmini>div{flex:1;min-width:0}.tdmini b{display:block;font:700 16px var(--f-display)}.tdmini small{display:block;font-size:12.5px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nmh{align-items:center}.nmh h2{flex:1;text-align:center;font-size:17px}
+.nmon.pos .wki{background:var(--pos-bg);color:var(--pos)}.nmon.warn .wki{background:var(--warn-bg);color:var(--warn)}.nmon.neg .wki{background:var(--neg-bg);color:var(--neg)}
+.nmon .wkv b{text-transform:none;font-size:17px}
+.nmg{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.nmg>div{display:flex;flex-direction:column;gap:2px;padding:10px 12px;border-radius:14px;background:var(--raise);min-width:0}
+.nmg span{font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--mute)}
+.nmg b{font:700 20px/1.1 var(--f-display);font-variant-numeric:tabular-nums;white-space:nowrap}.nmg b small{font-size:12px;color:var(--mute)}
+.nmg>div>small{font-size:12px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bwxh{margin-top:8px}
+.bwtag.todm{background:var(--pos-bg);color:var(--pos)}.bwtag.todt{background:var(--warn-bg);color:var(--warn)}.bwtag.toda{background:var(--raise);color:var(--mute)}.bwtag.tod:empty{visibility:hidden}
+.mrh{align-items:center}.mrh h2{flex:1;text-align:center}
 .sttl .tile::before{display:none}
 .sttl .tile{background:var(--surface);border:1px solid var(--line)}
 .tiles3>*,.tiles4>*{border-radius:16px}
@@ -3215,7 +3226,7 @@ function nav(fn,dir){
 }
 /* Seitlich wischen wechselt zum nächsten/vorigen Reiter (nicht in Listen, Diagrammen, Eingaben oder an der 3D-Figur) */
 (function(){var sx=0,sy=0,st=0,ok=false;
-  document.addEventListener("touchstart",function(e){ok=false;if(e.touches.length!==1||ui.sheet)return;var t=e.target;if(t.closest&&t.closest('input,textarea,select,canvas,button.hit,[data-sx],.altrow,.heat,.chart,.nfcat,.ibdates,.hstrip,.seg,.dock,.tabbar,.timer'))return;ok=true;sx=e.touches[0].clientX;sy=e.touches[0].clientY;st=Date.now();},{passive:true});
+  document.addEventListener("touchstart",function(e){ok=false;if(e.touches.length!==1||ui.sheet)return;var t=e.target;if(t.closest&&t.closest('input,textarea,select,canvas,button.hit,[data-sx],.cal,.cstat,.altrow,.heat,.chart,.nfcat,.ibdates,.hstrip,.seg,.dock,.tabbar,.timer'))return;ok=true;sx=e.touches[0].clientX;sy=e.touches[0].clientY;st=Date.now();},{passive:true});
   document.addEventListener("touchend",function(e){if(!ok)return;ok=false;var t=e.changedTouches[0],dx=t.clientX-sx,dy=t.clientY-sy;if(Date.now()-st>650||Math.abs(dx)<70||Math.abs(dy)>Math.abs(dx)*.55)return;
     var cur=ui.view==="k"?"e":ui.view,i=-1;TABS.forEach(function(x,j){if(x[0]===cur)i=j;});var j=i+(dx<0?1:-1);if(i<0||j<0||j>=TABS.length)return;var nv=TABS[j][0];
     nav(function(){ui.view=nv;ui.sheet=null;ui.addOpen=null;ui.rename=null;ui.wkPick=false;if(nv==="t"&&!ui.tkey)ui.tkey=viewKey(ui.tdate);render();window.scrollTo(0,0);},dx<0?1:-1);},{passive:true});
@@ -3607,7 +3618,16 @@ var ALLT2=("Schweinebraten mit Knödel|850|45|60|45|450|Teller;Schweinebraten (P
 +"Ketchup (Portion)|20|0.3|4.5|0|20|Portion;Mayonnaise (Portion)|140|0.2|0.3|15|20|Portion;Senf (Portion)|10|0.6|0.6|0.6|15|Portion;Süßer Senf (Portion)|30|0.5|6|0.5|20|Portion;Grillsoße (Portion)|35|0.2|8|0.1|25|Portion;Knoblauchsoße (Portion)|110|0.5|1.5|11|30|Portion;Bratensoße (Portion)|40|1|5|2|80|Portion;Sahnesoße (Portion)|150|1.5|4|14|100|Portion;Pesto (EL)|70|1|0.5|7|15|EL;Olivenöl (EL)|90|0|0|10|10|EL;Butter (Portion)|75|0.1|0|8.3|10|Portion;Dressing (Portion)|90|0.2|3|8.5|30|Portion;"
 +"Pommes (große Portion)|560|7|72|27|200|Portion;Süßkartoffel-Pommes|420|4|55|20|180|Portion;Kroketten (Portion)|300|4|35|16|150|Portion;Kartoffelpüree (Portion)|220|4|28|10|200|Portion;Kartoffelgratin (Portion)|330|9|25|22|200|Portion;Reis mit Gemüse|320|7|60|5|300|Portion;Gemüse gedünstet|90|4|12|2|200|Portion;Rotkohl (Portion)|110|1.5|20|3|150|Portion;Sauerkraut (Portion)|40|2|5|0.5|150|Portion;Krautsalat|120|1.5|12|7|150|Portion;"
 +"Kantine Tagesgericht Fleisch|800|40|75|35|500|Teller;Kantine vegetarisch|650|22|80|25|450|Teller;Mensa-Essen|700|30|80|25|450|Teller;Kebab-Pizza (ganze)|1100|50|110|50|500|Pizza;Flammkuchen (ganzer)|750|25|80|36|350|Stück;Crêpe Nutella|450|8|60|19|170|Stück;Waffel mit Puderzucker|300|5|35|15|90|Stück;Eis (2 Kugeln)|250|4|30|12|130|Portion;Milchshake|450|12|65|15|400|Becher;Frozen Yogurt|250|6|50|3|200|Becher;Proteineis (Becher)|300|25|40|6|300|Becher;Banane mit Erdnussbutter|280|8|30|16|150|Portion;Apfel mit Erdnussbutter|260|7|25|16|180|Portion;Hüttenkäse mit Tomate|180|20|8|7|250|Portion;Thunfischsalat|300|30|8|16|250|Portion;Hähnchen-Salat|400|35|15|22|350|Teller").split(";").map(function(s){var a=s.split("|"),g=+a[5],r=function(x){return Math.round(+x/g*1000)/10;};return [a[0],r(a[1]),r(a[2]),r(a[3]),r(a[4]),g,a[6]];});
-(function(){FDB=FDB.filter(function(r){return r[0].indexOf("McDonald's ")!==0;});var have={};FDB.forEach(function(r){have[r[0].toLowerCase()]=1;});FDB4.concat(MCD,BAK,ALLT,ALLT2).forEach(function(r){if(!have[r[0].toLowerCase()]){FDB.push(r);have[r[0].toLowerCase()]=1;}});})();
+/* Teil 3 (02.12.): Beeren, Supplements, More Nutrition, High-Protein-Produkte (Lidl, Edeka, Penny, Rewe), Fertiggerichte, Getränke. Durchschnittswerte pro Portion. */
+var ALLT3=("Beerenmix TK (Erdbeere, Johannisbeere, Blaubeere)|40|0.8|6.5|0.4|100|100 g;Beerenmix TK (Portion 150 g)|60|1.2|9.8|0.6|150|Portion;Blaubeeren|57|0.7|14|0.3|100|100 g;Himbeeren|52|1.2|12|0.7|100|100 g;Johannisbeeren rot|43|1.1|10|0.2|100|100 g;"
+  +"More Chunky Flavour (1 Scoop 3 g)|11|0.2|1.5|0.3|3|Scoop;Chunky Flavour (2 Scoops 6 g)|22|0.4|3|0.6|6|Portion;More Total Protein (1 Scoop 30 g)|113|23|1.5|1.4|30|Scoop;More Zerup Sirup (10 ml)|1|0|0.1|0|10|Portion;More Protein Pudding Pulver (30 g)|110|21|3|1.5|30|Portion;More Protein Riegel|190|20|15|6|50|Riegel;"
+  +"ESN Designer Whey (1 Scoop 30 g)|116|23|1.5|1.8|30|Scoop;Whey Protein (1 Scoop 30 g)|115|23|2|1.8|30|Scoop;Casein (1 Scoop 30 g)|108|24|1.5|0.5|30|Scoop;Vegan Protein (1 Scoop 30 g)|112|21|3|2|30|Scoop;ESN Designer Bar|190|15|14|7.5|45|Riegel;Barebells Protein Riegel|199|20|16|8|55|Riegel;Protein Riegel (Durchschnitt)|200|20|18|7|60|Riegel;Kreatin Monohydrat (5 g)|0|0|0|0|5|Portion;Omega-3 Kapsel|10|0|0|1|1|Kapsel;Protein Chips (Beutel 50 g)|200|20|20|4|50|Beutel;Protein Pancake Mix (50 g)|180|20|18|3|50|Portion;"
+  +"High Protein Milchreis (Becher 200 g)|196|20|24|1.6|200|Becher;High Protein Pudding (Becher 200 g)|150|20|12|2.6|200|Becher;Milbona High Protein Pudding (Lidl)|146|20|11|2.6|200|Becher;Milbona High Protein Joghurt (Lidl)|130|20|9|1|200|Becher;Milbona High Protein Quark (Lidl)|136|22|8|1|200|Becher;Ehrmann High Protein Pudding|152|20|13|2.6|200|Becher;Ehrmann High Protein Joghurt|140|20|10|1.6|200|Becher;High Protein Drink (Flasche 330 ml)|190|25|18|1.5|330|Flasche;Protein Milchdrink (400 ml)|240|30|22|2|400|Flasche;YoPro Joghurt (Danone)|91|15|6|0.4|160|Becher;Arla Protein Joghurt|130|20|10|0.6|200|Becher;Arla Protein Pudding|150|20|13|2.5|200|Becher;"
+  +"Protein-Milchreis selbstgemacht (60 g Milchreis, 300 ml Milch 1,5 %, 30 g Whey, 1 Scoop Chunky Flavour)|489|37|66|7.5|400|Schüssel;Protein-Porridge (50 g Haferflocken, 250 ml Milch, 30 g Whey)|420|36|46|10|330|Schüssel;Skyr-Bowl (300 g Skyr, 150 g Beeren, 1 Scoop Chunky Flavour)|260|34|26|1.5|450|Schüssel;Protein-Quarkcreme (250 g Magerquark, 1 Scoop Chunky Flavour)|180|30|11|0.8|255|Schüssel;"
+  +"Magerquark (Becher 250 g)|170|30|10|0.5|250|Becher;Hüttenkäse (Becher 200 g)|190|25|7|4.5|200|Becher;Hähnchenbrust Aufschnitt (100 g)|105|22|1|1.5|100|Packung;Putenbrust Aufschnitt (100 g)|100|21|1|1.5|100|Packung;Eiweißbrot (Scheibe 50 g)|130|11|5|6|50|Scheibe;Protein Wrap (1 Stück)|170|10|20|4|60|Stück;Reiswaffeln (2 Stück)|75|1.6|16|0.6|20|Portion;Erdnussbutter (EL)|90|4|1.5|7.5|15|EL;Honig (TL)|30|0|8|0|10|TL;"
+  +"Lidl Chef Select Hähnchen-Curry mit Reis|520|28|70|13|400|Packung;Lidl Chef Select Chili con Carne|430|26|45|14|400|Packung;Lidl Chef Select Lasagne Bolognese|560|26|52|26|400|Packung;Lidl Chef Select Pasta Bolognese|500|22|65|15|400|Packung;Lidl Chef Select Wrap Hähnchen|420|20|42|18|220|Stück;Edeka Sushi Box (8 Stück)|340|12|60|5|250|Box;Edeka Hähnchen-Wrap (Kühltheke)|390|20|40|16|200|Stück;Penny Nudelsalat (Becher)|560|12|50|34|250|Becher;Fertiggericht Hähnchen mit Reis (Kühltheke)|480|30|60|12|400|Packung;Fertiggericht Rindergulasch mit Nudeln|520|30|55|18|400|Packung;Frosta Hähnchen Curry|550|30|70|15|500|Beutel;Frosta Paella|560|28|78|14|500|Beutel;Dr. Oetker Ristorante Salami|880|33|86|44|320|Pizza;Gustavo Gusto Pizza Salami|900|38|105|35|420|Pizza;Protein Pizza (TK)|650|50|60|20|350|Pizza;"
+  +"Red Bull (250 ml)|113|0|27|0|250|Dose;Red Bull Sugarfree (250 ml)|8|0|0|0|250|Dose;Monster Energy (500 ml)|235|0|55|0|500|Dose;Monster Ultra (500 ml)|5|0|1|0|500|Dose;Coca-Cola (0,5 l)|212|0|53|0|500|Flasche;Coca-Cola Zero (0,5 l)|1|0|0|0|500|Flasche;Apfelschorle (0,5 l)|125|0|30|0|500|Flasche;Bier (0,5 l)|210|2.5|16|0|500|Flasche;Haribo (Handvoll 30 g)|103|2|23|0.1|30|Portion").split(";").map(function(s){var a=s.split("|"),g=+a[5],r=function(x){return Math.round(+x/g*1000)/10;};return [a[0],r(a[1]),r(a[2]),r(a[3]),r(a[4]),g,a[6]];});
+(function(){FDB=FDB.filter(function(r){return r[0].indexOf("McDonald's ")!==0;});var have={};FDB.forEach(function(r){have[r[0].toLowerCase()]=1;});FDB4.concat(MCD,BAK,ALLT,ALLT2,ALLT3).forEach(function(r){if(!have[r[0].toLowerCase()]){FDB.push(r);have[r[0].toLowerCase()]=1;}});})();
 /* ---------- Eigene Rezepte: Zutaten zusammenstellen, als Lebensmittel speichern ---------- */
 function recHtml(){
   var rc=ui.rc,tk=0,tg=0;rc.items.forEach(function(x){tk+=x.k;tg+=x.g||0;});
@@ -3735,6 +3755,7 @@ function rFood(){
   h+=hsec("Gewicht");
   h+=nWeightCard(T);
   h+=hsec("Auswertung");
+  h+=nMonthCard(T);
   h+=nHistCard(T);
   h+=goalCard(T);
   return h;
@@ -4615,8 +4636,9 @@ var FDB5="Edeka My Veggie Erdnussmus|630|26.3|11.3|51.7|250|Packung|250;Edeka My
 /* Trendgewicht: geglätteter Wert (exponentiell, ca. 10 % pro Tag), damit Wasser- und Darmschwankungen nicht täuschen */
 /* Wiegungen für Ernährung und Trend: ab prefs.bwFrom, und mit vollem Magen gewogene Werte werden um ca. 0,6 kg bereinigt.
    Nüchtern gilt: vor 11 Uhr, am Wochenende vor 13 Uhr, oder wenn an dem Tag noch kaum etwas gegessen war. */
-function bwMeal(d){var e=BW[d];if(!e||!e.u)return false;var t=new Date(e.u);if(S(t)!==d)return false;var h=t.getHours(),we=t.getDay()===0||t.getDay()===6;if(h<(we?13:11))return false;return nSum(d).k>=400;}
-function bwListN(){return memo("bwN",function(){var f=prefs.bwFrom||"";return bwList().filter(function(x){return x.d>=f;}).map(function(x){var m=bwMeal(x.d);return {d:x.d,v:m?Math.round((x.v-.6)*10)/10:x.v,raw:x.v,meal:m};});});}
+function bwTod(d){var e=BW[d];if(!e||!e.u)return {k:"",c:0,l:""};var t=new Date(e.u);if(S(t)!==d)return {k:"",c:0,l:""};var h=t.getHours(),we=t.getDay()===0||t.getDay()===6;if(h<(we?13:11))return {k:"m",c:0,l:"morgens"};if(h<17)return {k:"t",c:0,l:"mittags"};return {k:"a",c:0,l:"abends"};}
+function bwMeal(d){return bwTod(d).c<0;}
+function bwListN(){return memo("bwN",function(){var f=prefs.bwFrom||"";return bwList().filter(function(x){return x.d>=f;}).map(function(x){var tt=bwTod(x.d),m=tt.c<0;return {d:x.d,v:m?Math.round((x.v+tt.c)*10)/10:x.v,raw:x.v,meal:m};});});}
 function nTrendPts(){
   var L=bwListN(),o=[],t=null,pd=null;
   L.forEach(function(x){if(t===null)t=x.v;else{var gap=Math.max(1,Math.round((P(x.d)-P(pd))/864e5)),a=1-Math.pow(.9,gap);t+=a*(x.v-t);}pd=x.d;o.push({d:x.d,v:x.raw,adj:x.v,meal:x.meal,t:Math.round(t*10)/10});});
@@ -4748,17 +4770,49 @@ document.addEventListener("click",function(ev){
   var t=ev.target.closest?ev.target.closest("[data-a]"):null;if(!t||t.disabled||ro||!NU.g)return;
   if(t.getAttribute("data-a")==="nwkset"){var want=+t.getAttribute("data-v"),g=NU.g,T=nTargets(),delta=T.kcal-T.tdee;g.adjPrev=g.adj||null;g.adj=Math.round((want-delta)/10)*10;g.t=Date.now();nuSetDirty=true;bump();persist();render();toast("Kalorienziel jetzt "+NF0.format(nTargets().kcal)+" kcal");}
 });
+/* Monats-Analyse: klappt das Abnehmen? Passt das Kalorienziel? (blätterbar) */
+function nMonthCard(T){
+  var td=today(),g=NU.g,cur=td.slice(0,7),def=+td.slice(8,10)<=5?S(new Date(+cur.slice(0,4),+cur.slice(5,7)-2,1)).slice(0,7):cur,ym=ui.nmM||def;
+  if(ym>cur)ym=cur;
+  var y=+ym.slice(0,4),mo=+ym.slice(5,7)-1,dim=new Date(y,mo+1,0).getDate(),last=ym===cur?add(td,-1):ym+"-"+String(dim).padStart(2,"0");
+  var n=0,k=0,p=0,part=0;
+  for(var i=1;i<=dim;i++){var d=ym+"-"+String(i).padStart(2,"0");if(d>last)break;var s=nSum(d);if(!s.k)continue;if(s.k<T.kcal*.6){part++;continue;}n++;k+=s.k;p+=s.p;}
+  var ak=n?Math.round(k/n):0,ap=n?Math.round(p/n):0;
+  var TP=nTrendPts().filter(function(x){return x.d.slice(0,7)===ym;}),f=TP[0],l=TP[TP.length-1],span=f&&l?(P(l.d)-P(f.d))/864e5:0;
+  var wk=TP.length>=3&&span>=7?(l.t-f.t)/span*7:null,est=wk!=null&&n>=7?Math.round((ak-wk*7700/7)/10)*10:null;
+  var goal=g.mode==="cut"?-g.rate:g.mode==="bulk"?g.rate:0,rec=est!=null?Math.max(T.bmr,Math.round((est+goal*1100)/50)*50):null,st="m",head,txt;
+  if(n<7||wk==null){head="Noch zu wenig Daten";txt="Für die Monats-Analyse brauche ich mind. 7 vollständig eingetragene Tage und 3 Wiegungen.";}
+  else if(g.mode==="cut"){var loss=-wk;
+    if(loss>Math.max(.9,g.rate*1.5)){st="warn";head="Zu schnell abgenommen";txt="−"+nf(r1(loss))+" kg pro Woche. Iss etwas mehr, damit die Muskeln bleiben.";}
+    else if(loss>=g.rate*.6){st="pos";head="Abnehmen klappt";txt="−"+nf(r1(loss))+" kg pro Woche bei Ø "+NF0.format(ak)+" kcal. Ziel passt, weiter so.";}
+    else if(loss>.05){st="warn";head="Langsamer als geplant";txt="−"+nf(r1(loss))+" kg pro Woche statt −"+nf(g.rate)+" kg. "+(T.kcal<=T.bmr+60?"Dein Ziel ist schon am Minimum (Grundumsatz). Nicht weniger essen, sondern mehr Schritte und mehr Eiweiß.":"Etwas weniger essen oder mehr bewegen.");}
+    else{st="neg";head="Kein Gewichtsverlust";txt="Bei Ø "+NF0.format(ak)+" kcal hältst du dein Gewicht. Dein echter Bedarf liegt bei etwa "+NF0.format(est)+" kcal.";}}
+  else if(g.mode==="bulk"){st=wk>.05&&wk<=Math.max(.5,g.rate*2)?"pos":"warn";head=st==="pos"?"Aufbau klappt":"Aufbau anpassen";txt=(wk>0?"+":"−")+nf(Math.abs(r1(wk)))+" kg pro Woche.";}
+  else{st=Math.abs(wk)<=.25?"pos":"warn";head=st==="pos"?"Gewicht stabil":"Gewicht verändert sich";txt=(wk>0?"+":"−")+nf(Math.abs(r1(wk)))+" kg pro Woche.";}
+  var sug=ym===cur||ym===S(new Date(+cur.slice(0,4),+cur.slice(5,7)-2,1)).slice(0,7)?(rec!=null&&Math.abs(rec-T.kcal)>=100&&st!=="pos"?rec:null):null;
+  var h='<section class="card nmon '+st+'"><div class="ch nmh"><button class="btn sm" data-a="nmm" data-v="-1" aria-label="Vormonat">‹</button><h2>Monats-Analyse · '+MN[mo]+'</h2><button class="btn sm" data-a="nmm" data-v="1" aria-label="Nächster Monat"'+(ym>=cur?' disabled':'')+'>›</button></div>'
+    +'<div class="wkv"><span class="wki">'+(st==="pos"?svgI("check",18):st==="m"?'i':'!')+'</span><div><b>'+esc(head)+'</b><small>'+esc(txt)+'</small></div></div>'
+    +'<div class="nmg"><div><span>Ø gegessen</span><b>'+(n?NF0.format(ak):'–')+'<small> kcal</small></b><small>'+n+' Tage</small></div>'
+    +'<div><span>Ø Eiweiß</span><b>'+(n?ap:'–')+'<small> g</small></b><small>Ziel '+T.P+' g</small></div>'
+    +'<div><span>Gewicht</span><b>'+(f&&l&&TP.length>1?((l.t-f.t)>0?'+':(l.t-f.t)<0?'−':'±')+nf(Math.abs(r1(l.t-f.t))):'–')+'<small> kg</small></b><small>'+(f&&l?nf(f.t)+' → '+nf(l.t):'Trend')+'</small></div>'
+    +'<div><span>Echter Bedarf</span><b>'+(est!=null?NF0.format(est):'–')+'<small> kcal</small></b><small>'+(sug?'Ziel besser: '+NF0.format(sug):'Ziel '+NF0.format(T.kcal))+'</small></div></div>';
+  if(sug&&!ro)h+='<div class="wksug"><span>Empfehlung: <b>'+NF0.format(sug)+' kcal</b> pro Tag</span><button class="btn sm pri" data-a="nwkset" data-v="'+sug+'">Übernehmen</button></div>';
+  else if(n&&ap<T.P*.85)h+='<p class="wktip">'+svgI("spark",14)+'Eiweiß im Schnitt zu niedrig: '+ap+' g statt '+T.P+' g.</p>';
+  if(part)h+='<p class="m wkpart">'+part+(part===1?' Tag':' Tage')+' unvollständig, nicht mitgezählt.</p>';
+  return h+'</section>';
+}
+document.addEventListener("click",function(ev){var t=ev.target.closest?ev.target.closest('[data-a="nmm"]'):null;if(!t||t.disabled)return;var td=today(),cur=td.slice(0,7),def=+td.slice(8,10)<=5?S(new Date(+cur.slice(0,4),+cur.slice(5,7)-2,1)).slice(0,7):cur,ym=ui.nmM||def;ui.nmM=S(new Date(+ym.slice(0,4),+ym.slice(5,7)-1+(+t.getAttribute("data-v")),1)).slice(0,7);render();});
 function nWeightCard(T){
   var TP=nTrendPts(),td=today(),last=TP[TP.length-1],g=NU.g,R=nRate(21),rg=ui.nwR||"90",wd=ui.bwD&&ui.bwD<=td?ui.bwD:td,cur=BW[wd]&&BW[wd].v!=null?BW[wd].v:null;
   var h='<section class="card nwc"><div class="ch"><h2>Gewicht</h2>'+(TP.length>1?'<div class="seg sm nrs" role="group" aria-label="Zeitraum">'+[["15","15 T"],["30","30 T"],["90","90 T"],["all","Alles"]].map(function(x){return '<button data-a="nwr" data-v="'+x[0]+'" aria-pressed="'+(rg===x[0])+'">'+x[1]+'</button>';}).join("")+'</div>':'')+'</div>';
   /* Eintragen: immer sichtbar, auch für andere Tage */
   /* Datum ist automatisch heute; „Heute“ antippen wählt einen anderen Tag, nach dem Speichern geht es zurück auf heute */
-  var qh=ro?'':'<div class="bwbox'+(cur!=null?' ok':'')+'"><div class="bwbt"><span class="bwbi">'+svgI(cur!=null?"check":"weight",20)+'</span><div><b>'+(cur!=null?'Heute gewogen':'Heute wiegen')+'</b><small>'+(cur!=null?nf(cur)+' kg eingetragen · antippen zum Ändern':'Morgens nüchtern, nach dem Klo')+'</small></div></div><div class="bwq">'+(ui.bwDOpen?'<label class="vh" for="bw-d">Datum</label><input id="bw-d" type="date" max="'+td+'" value="'+wd+'">':'<button class="btn bwdb" data-a="bwdo" aria-label="Anderen Tag wählen">Heute</button>')+'<label class="vh" for="bw-n">Gewicht in kg</label><div class="bwqi"><input id="bw-n" inputmode="decimal" enterkeyhint="done" autocomplete="off" placeholder="'+(last?nf(last.v):'80')+'" value="'+(cur!=null?nf(cur):'')+'"><span>kg</span></div><button class="btn pri" data-a="bwadd" data-in="bw-n">'+(cur!=null?'Ändern':'Speichern')+'</button></div></div>';
+  var qh=ro?'':'<div class="bwbox'+(cur!=null?' ok':'')+'"><div class="bwbt"><span class="bwbi">'+svgI(cur!=null?"check":"weight",20)+'</span><div><b>'+(cur!=null?'Heute gewogen':'Heute wiegen')+'</b><small>'+(cur!=null?nf(cur)+' kg '+(function(){var q=bwTod(wd);return q.k?'· '+q.l+' gewogen':'eingetragen';})():'Morgens nüchtern, nach dem Klo')+'</small></div></div><div class="bwq">'+(ui.bwDOpen?'<label class="vh" for="bw-d">Datum</label><input id="bw-d" type="date" max="'+td+'" value="'+wd+'">':'<button class="btn bwdb" data-a="bwdo" aria-label="Anderen Tag wählen">Heute</button>')+'<label class="vh" for="bw-n">Gewicht in kg</label><div class="bwqi"><input id="bw-n" inputmode="decimal" enterkeyhint="done" autocomplete="off" placeholder="'+(last?nf(last.v):'80')+'" value="'+(cur!=null?nf(cur):'')+'"><span>kg</span></div><button class="btn pri" data-a="bwadd" data-in="bw-n">'+(cur!=null?'Ändern':'Speichern')+'</button></div></div>';
   if(last){
     var from=rg==="all"?TP[0].d:add(td,-(+rg)),pts=TP.filter(function(x){return x.d>=from;});if(pts.length<2)pts=TP.slice(-2);
     var f0=pts[0],chg=Math.round((last.t-f0.t)*10)/10,lo=Math.min.apply(null,pts.map(function(x){return x.v;})),hi=Math.max.apply(null,pts.map(function(x){return x.v;}));
     var good=R.ok&&(g.mode==="cut"?R.wk<=-0.1:g.mode==="bulk"?R.wk>=0.05:Math.abs(R.wk)<=0.2);
-    h+='<div class="nwh"><div class="nwbig"><b>'+nf(last.t)+'</b><span>kg Trend</span></div><div class="nwmeta">'+(R.ok?'<span class="nwbd'+(good?' pos':'')+'">'+(R.wk>0?'↗ +':R.wk<0?'↘ −':'→ ±')+nf(Math.abs(R.wk))+' kg/Woche</span>':'')+'<small class="m">Waage '+nf(last.v)+' kg · '+esc(relDay(last.d)||fmt(last.d))+(last.meal?' · nach dem Essen':'')+'</small></div></div>';
+    h+='<div class="nwh"><div class="nwbig"><b>'+nf(last.t)+'</b><span>kg Trend</span></div><div class="nwmeta">'+(R.ok?'<span class="nwbd'+(good?' pos':'')+'">'+(R.wk>0?'↗ +':R.wk<0?'↘ −':'→ ±')+nf(Math.abs(R.wk))+' kg/Woche</span>':'')+'<small class="m">Waage '+nf(last.v)+' kg · '+esc(relDay(last.d)||fmt(last.d))+(last.meal?' · '+bwTod(last.d).l.split(' ')[0]+' gewogen, verrechnet':'')+'</small></div></div>';
     if(TP.length>1)h+=nWChart(pts,{h:190,goal:g.mode!=="keep"?g.tw:null,aria:"Gewichtsverlauf"});
     /* Eintragen zwischen Grafik und Kennzahlen */
     h+=qh;
@@ -4771,7 +4825,7 @@ function nWeightCard(T){
     /* Tabelle aller Wiegungen */
     var rows=TP.slice().reverse().slice(0,ui.bwAll?400:10);
     h+='<details class="bwtd"'+(ui.bwOpen?' open':'')+'><summary>Alle Wiegungen <span class="m">'+TP.length+'</span></summary><div class="bwt">'+rows.map(function(x,i){var p=TP[TP.length-2-i],df=p?Math.round((x.v-p.v)*10)/10:null,e=BW[x.d],tm=e&&e.u&&S(new Date(e.u))===x.d?new Date(e.u):null;
-      return '<div class="bwr"><span class="bwdt"><b>'+WD[P(x.d).getDay()]+' '+fmt(x.d)+'</b><small>'+(tm?String(tm.getHours()).padStart(2,"0")+':'+String(tm.getMinutes()).padStart(2,"0")+' Uhr':'')+'</small></span><span class="bwtag '+(x.meal?'meal':'fast')+'">'+(x.meal?'satt −0,6':'nüchtern')+'</span><b class="bwv">'+nf(x.v)+'</b><span class="bwdf '+(df==null?'':df<0?'pos':df>0?'neg':'')+'">'+(df==null?'':(df>0?'+':df<0?'−':'±')+nf(Math.abs(df)))+'</span>'+(ro?'':'<button class="x" data-a="bwrm" data-d="'+x.d+'" aria-label="Wiegung vom '+fmt(x.d)+' löschen">✕</button>')+'</div>';}).join("")+'</div>'
+      return '<div class="bwr"><span class="bwdt"><b>'+WD[P(x.d).getDay()]+' '+fmt(x.d)+'</b><small>'+(tm?String(tm.getHours()).padStart(2,"0")+':'+String(tm.getMinutes()).padStart(2,"0")+' Uhr':'')+'</small></span><span class="bwtag tod'+bwTod(x.d).k+'">'+bwTod(x.d).l+'</span><b class="bwv">'+nf(x.v)+'</b><span class="bwdf '+(df==null?'':df<0?'pos':df>0?'neg':'')+'">'+(df==null?'':(df>0?'+':df<0?'−':'±')+nf(Math.abs(df)))+'</span>'+(ro?'':'<button class="x" data-a="bwrm" data-d="'+x.d+'" aria-label="Wiegung vom '+fmt(x.d)+' löschen">✕</button>')+'</div>';}).join("")+'</div>'
       +(TP.length>10?'<button class="lnk" data-a="bwall">'+(ui.bwAll?'Weniger':'Alle '+TP.length+' anzeigen')+'</button>':'')
       +(ro?'':'<div class="bwfrom"><label for="bw-from">Zählt ab</label><input id="bw-from" type="date" max="'+td+'" value="'+esc(prefs.bwFrom||"")+'"><small class="m">Frühere Wiegungen bleiben gespeichert, zählen nur nicht.</small></div>')+'</details>';
   }else h+=qh+'<p class="m" style="margin:10px 0 0;font-size:14px">Wieg dich morgens nüchtern, dann siehst du hier deinen Verlauf.</p>';
@@ -5107,7 +5161,8 @@ function exCard(it,i,k,len){
   var n=it.n,inf=exInfo(n,it.o),l=prevOf(n,ui.tdate),dr=ensureDraft(n,it),xs=extra[n]||0,tot=it.s+xs,hk="t-"+k+"-"+i,sub=[],lr=lrShow(n),tg=targets(n,it,l,tot,lr),wk=warmKg(l),rs=restOf(n),g=mgroup(n),nt=xsOf(n).nt;
   /* wenig Text: Muskelgruppe, ggf. L/R; eigene Notiz steht extra */
   if(g)sub.push(g);
-  if(bwEx(n))sub.push("Körpergewicht + Zusatz");
+  var bwx=bwEx(n),stx=bwx?function(s){var q=setTxt(s);return s&&s[0]>0?'+'+q:q;}:setTxt;
+  if(bwx)sub.push("Körpergewicht + Zusatz");
   if(it.one)sub.push("extra");
   if(lr)sub.push("L/R");
   var nd=0;for(var q=0;q<tot;q++){var vq=dr[q]||["",""];if(vq[2]||rowDone(vq,lr))nd++;}
@@ -5123,8 +5178,9 @@ function exCard(it,i,k,len){
   if(!g&&!ro)h+='<button class="mgq" data-a="cfg" data-k="'+k+'" data-o="'+esc(it.o)+'">Muskelgruppe wählen ›</button>';
   if(nt)h+='<p class="exnt">'+svgI("tune",13)+esc(nt)+'</p>';
   /* Letztes Mal und Ziel heute */
-  h+='<div class="exinfo"><div><span>'+(l?'Letztes Mal · '+fmt(l.d):'Letztes Mal')+'</span><b>'+(l?l.s.map(setTxt).join(" · "):'noch nichts')+'</b></div>'
-    +'<div class="'+(tg&&tg.up?'up':'')+'"><span>'+(tg&&tg.up?'Ziel heute · mehr Gewicht':'Ziel heute')+'</span><b>'+(tg?tg.t.filter(Boolean).map(setTxt).join(" · "):it.lo+'–'+it.hi+' Wdh.')+'</b></div></div>';
+  h+='<div class="exinfo"><div><span>'+(l?'Letztes Mal · '+fmt(l.d):'Letztes Mal')+'</span><b>'+(l?l.s.map(stx).join(" · "):'noch nichts')+'</b></div>'
+    +'<div class="'+(tg&&tg.up?'up':'')+'"><span>'+(tg&&tg.up?'Ziel heute · mehr Gewicht':'Ziel heute')+'</span><b>'+(tg?tg.t.filter(Boolean).map(stx).join(" · "):it.lo+'–'+it.hi+' Wdh.')+'</b></div></div>';
+  if(bwx&&!ro)h+='<p class="exnt bwxh">Bei <b>+kg</b> nur dein Zusatzgewicht eintragen. 0 = nur Körpergewicht.</p>';
   h+=prNote(n,i);
   h+=howPanel(n,inf,hk);
   /* Satz-Tabelle */
@@ -5135,8 +5191,8 @@ function exCard(it,i,k,len){
     var t=tg&&tg.t[s],v=dr[s]||["",""],skp=!!v[2],done=rowDone(v,lr),d2=skp||ro?' disabled':'',sl="Satz "+(s+1),pv=l&&l.s[s];
     if((it.sp||tot===4&&isChest(it))&&(s===0||s===2))h+='<div class="sgl">'+(s===0?'Obere Brust · Satz 1–2':'Untere Brust · Satz 3–4')+'</div>';
     h+='<div class="row'+(skp?' sk':'')+(done?' done':'')+(s===curS?' cur':'')+'" data-row="'+i+'-'+s+'"><span class="no" aria-hidden="true">'+(done?'✓':s+1)+'</span>'
-      +(lr?'<span class="sd" aria-hidden="true">L</span>':'<span class="pv">'+(pv?esc(setTxt(pv)):'–')+'</span>')
-      +setIn(i,s,0,v[0],skp?'–':t&&t[0]!==null?nf(t[0]):'kg',sl+(lr?', links':'')+', Gewicht in kg',d2)
+      +(lr?'<span class="sd" aria-hidden="true">L</span>':'<span class="pv">'+(pv?esc(stx(pv)):'–')+'</span>')
+      +setIn(i,s,0,v[0],skp?'–':t&&t[0]!==null?(bwx?'+':'')+nf(t[0]):(bwx?'+kg':'kg'),sl+(lr?', links':'')+(bwx?', Zusatzgewicht in kg':', Gewicht in kg'),d2)
       +setIn(i,s,1,v[1],skp?'–':t?t[1]:'Wdh.',sl+(lr?', links':'')+', Wiederholungen',d2)
       +'<button class="pz" data-a="rest" data-s="'+rs+'" data-l="'+nextLabel(s,tot)+'" aria-label="Pause '+fmtT(rs)+' nach Satz '+(s+1)+'"'+(skp?' disabled':'')+'>'+fmtT(rs)+'</button>'
       +(s>=it.s&&!ro?'<button class="sk2" data-a="delset" data-x="'+i+'" data-i="'+s+'" aria-label="Satz '+(s+1)+' löschen" title="Satz löschen">✕</button>':'<button class="sk2" data-a="skip" data-x="'+i+'" data-i="'+s+'" aria-pressed="'+skp+'" aria-label="'+(skp?'Satz '+(s+1)+' wieder aufnehmen':'Satz '+(s+1)+' überspringen')+'"'+(ro?' disabled':'')+'>'+(skp?'↺':'Skip')+'</button>');
@@ -5205,13 +5261,19 @@ function histRecords(){
   return h+'</div></section>';
 }
 /* Monatsrückblick: dieser Monat gegen den letzten, Lieblingsübung und Muskel des Monats */
+/* Im Verlauf: über Monats-Karte oder Kalender wischen = Monat wechseln */
+(function(){var sx=0,sy=0,on=false;
+  document.addEventListener("touchstart",function(e){on=false;if(ui.view!=="v"||e.touches.length!==1)return;var t=e.target;if(!t.closest||!t.closest('.mrec,.cal,.cstat'))return;on=true;sx=e.touches[0].clientX;sy=e.touches[0].clientY;},{passive:true});
+  document.addEventListener("touchend",function(e){if(!on)return;on=false;var t=e.changedTouches[0],dx=t.clientX-sx,dy=t.clientY-sy;if(Math.abs(dx)<60||Math.abs(dy)>Math.abs(dx)*.6)return;var v=dx<0?1:-1,nm=S(new Date(+ui.calM.slice(0,4),+ui.calM.slice(5,7)-1+v,1)),shown=S(new Date(+nm.slice(0,4),+nm.slice(5,7),1)).slice(0,7);if(shown>today().slice(0,7))return;ui.calM=nm;render();},{passive:true});
+})();
 function monthRecap(){
-  var ix=dateIndex(),td=today(),ym=td.slice(0,7),pd=new Date(+ym.slice(0,4),+ym.slice(5,7)-2,1),pym=S(pd).slice(0,7),A={t:0,s:0,v:0,ex:{},g:{}},B={t:0,s:0,v:0};
+  var ix=dateIndex(),td=today(),ym=S(new Date(+ui.calM.slice(0,4),+ui.calM.slice(5,7),1)).slice(0,7),pd=new Date(+ym.slice(0,4),+ym.slice(5,7)-2,1),pym=S(pd).slice(0,7),A={t:0,s:0,v:0,ex:{},g:{}},B={t:0,s:0,v:0};
   Object.keys(ix.by).forEach(function(d){var M=d.slice(0,7)===ym?A:d.slice(0,7)===pym?B:null;if(!M)return;M.t++;ix.by[d].forEach(function(x){M.s+=x[1].length;M.v+=svol(x[1]);if(M===A){A.ex[x[0]]=(A.ex[x[0]]||0)+x[1].length;var g=mgroup(x[0]);if(g)A.g[g]=(A.g[g]||0)+x[1].length;}});});
-  if(!A.t&&!B.t)return '';
+  var nav0='<div class="ch mrh"><button class="btn sm" data-a="cal" data-v="-1" aria-label="Vormonat">'+String.fromCharCode(8249)+'</button><h2>'+MN[+ym.slice(5,7)-1]+' '+ym.slice(0,4)+'</h2><button class="btn sm" data-a="cal" data-v="1" aria-label="Nächster Monat"'+(ym>=td.slice(0,7)?' disabled':'')+'>'+String.fromCharCode(8250)+'</button></div>';
+  if(!A.t)return '<section class="card mrec" data-sx="mrec">'+nav0+'<p class="m" style="margin:0;font-size:14px">In diesem Monat ist kein Training eingetragen.</p></section>';
   var top=function(o){return Object.keys(o).sort(function(a,b){return o[b]-o[a];})[0];},fe=top(A.ex),fg=top(A.g),prs=prData().list.filter(function(p){return p.d.slice(0,7)===ym;}).length;
   var dl=function(a,b){if(!b)return '';var v=Math.round((a/b-1)*100);return '<i class="'+(v>0?'pos':v<0?'neg':'')+'">'+(v>0?'+':'')+v+' %</i>';};
-  return '<section class="card mrec"><div class="ch"><h2>'+MN[+ym.slice(5,7)-1]+'</h2><span class="m">vs. '+MN[pd.getMonth()]+'</span></div><div class="mrg">'
+  return '<section class="card mrec" data-sx="mrec">'+nav0+'<div class="mrg">'
     +'<div><b>'+A.t+'</b><small>Trainings</small>'+dl(A.t,B.t)+'</div><div><b>'+A.s+'</b><small>Sätze</small>'+dl(A.s,B.s)+'</div><div><b>'+fVol(A.v)+'</b><small>Volumen</small>'+dl(A.v,B.v)+'</div><div><b>'+prs+'</b><small>Rekorde</small></div></div>'
     +(fe?'<div class="mrt"><span>'+svgI("star",14)+'<b>'+esc(shortEx(fe))+'</b> Lieblingsübung</span>'+(fg?'<span>'+svgI("spark",14)+'<b>'+fg+'</b> meist trainiert</span>':'')+'</div>':'')+'</section>';
 }
