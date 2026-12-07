@@ -466,6 +466,18 @@ button.cd.td{border-color:var(--ink);border-width:2px}
 .tdr .prb{font-style:normal}
 .tdnext{text-align:center;font-size:13.5px;margin:2px 0 0}
 .ibctw{overflow-x:auto;margin:0 -4px}
+.ibbw{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:6px}.ibbw>div{background:var(--raise);border-radius:16px;padding:12px}
+.ibbw .lbl{margin:0 0 8px}.ibbw .lbl.pos{color:var(--pos)}.ibbw .lbl.warn{color:var(--warn)}.ibbw .m{margin:0;font-size:14px}
+.ibbl{display:flex;justify-content:space-between;gap:8px;font-size:14px;padding:4px 0;font-variant-numeric:tabular-nums}.ibbl span{color:var(--mute)}.ibbl b{font-weight:700;white-space:nowrap}
+.ibcz{display:flex;flex-direction:column;gap:9px}.ibcz>div{display:grid;grid-template-columns:84px 1fr 52px;align-items:center;gap:10px;font-size:14px}
+.ibcz span{color:var(--mute)}.ibcz b{text-align:right;font-variant-numeric:tabular-nums}
+.ibcz i{position:relative;height:10px;border-radius:5px;background:var(--raise)}.ibcz i::after{content:"";position:absolute;left:50%;top:-3px;bottom:-3px;width:1px;background:var(--line)}
+.ibcz em{position:absolute;top:0;bottom:0;border-radius:5px;background:var(--mute)}.ibcz em.n{right:50%}.ibcz em.p{left:50%}.ibcz em.ok{background:var(--pos)}.ibcz em.bad{background:var(--neg)}
+.ibsg>div{display:grid;grid-template-columns:1.2fr 1fr 1fr;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line);font-size:14px;font-variant-numeric:tabular-nums}.ibsg>div:last-child{border-bottom:0}
+.ibsg .hd{font:600 11px/1.2 var(--f-body);letter-spacing:.08em;text-transform:uppercase;color:var(--mute);padding-top:0}.ibsg small{color:var(--mute);font-size:12px}
+.ibsg>div>span:not(:first-child){display:flex;gap:6px;align-items:baseline;justify-content:flex-end}.ibsg .dl{font-size:12.5px;font-weight:700}
+.ibks>div{display:grid;grid-template-columns:1fr auto auto 58px;gap:8px;align-items:baseline;padding:7px 0;border-bottom:1px solid var(--line);font-size:14px;font-variant-numeric:tabular-nums}.ibks>div:last-child{border-bottom:0}.ibks .dl{text-align:right;font-weight:700}
+.ibks>div>span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .ibct{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums}
 .ibct th{font:600 11px/1.2 var(--f-body);letter-spacing:.08em;text-transform:uppercase;color:var(--mute);text-align:right;padding:6px 4px;border-bottom:1px solid var(--line)}
 .ibct th:first-child,.ibct td:first-child{text-align:left}
@@ -1509,7 +1521,10 @@ main.vin>*:nth-child(2){animation-delay:.03s}main.vin>*:nth-child(3){animation-d
 /* schwebende Tab-Leiste */
 .tabbar{left:max(10px,env(safe-area-inset-left,0px));right:max(10px,env(safe-area-inset-right,0px));bottom:calc(8px + env(safe-area-inset-bottom,0px));padding:0 4px;border:1px solid var(--line);border-radius:26px;max-width:600px;margin:0 auto;background:color-mix(in srgb,var(--surface) 80%,transparent);box-shadow:0 10px 30px rgba(0,0,0,.55)}
 .tabbar button{height:58px}
-.dock{left:max(10px,env(safe-area-inset-left,0px));right:max(10px,env(safe-area-inset-right,0px));max-width:600px;margin:0 auto;border:1px solid var(--line);border-radius:20px;background:color-mix(in srgb,var(--surface) 90%,transparent);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}</style>
+.dock{left:max(10px,env(safe-area-inset-left,0px));right:max(10px,env(safe-area-inset-right,0px));max-width:600px;margin:0 auto;border:1px solid var(--line);border-radius:20px;background:color-mix(in srgb,var(--surface) 90%,transparent);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+.nxday{display:flex;align-items:center;gap:12px}.nxday>div:nth-child(2){flex:1;display:flex;flex-direction:column;gap:2px}.nxday b{font-size:16px}.nxday small{color:var(--mute);font-size:13px}
+.nxi{width:42px;height:42px;border-radius:14px;display:grid;place-items:center;background:var(--raise);color:var(--mute);flex:none}
+.nxbtn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;padding:12px;border:1px dashed var(--line);border-radius:16px;background:transparent;color:var(--mute);font:inherit;font-size:14px;cursor:pointer}</style>
 <script>window.__t0=Date.now();try{var tt=JSON.parse(localStorage.getItem("trainings-tracker-ui")||"{}");document.documentElement.setAttribute("data-look",tt.look==="light"||tt.look==="auto"?tt.look:"dark");}catch(e){document.documentElement.setAttribute("data-look","dark");}</script>
 
 </head>
@@ -2082,6 +2097,8 @@ function upOK(n,it){
   var a=log[n];if(!a||a.length<2)return false;
   function q(x){if(x.s.length<it.s)return false;var w=x.s[0][0];if(w===null)return false;return x.s.every(function(t){return sides(t).every(function(y){return y[0]===w&&y[1]>=it.hi;});});}
   var L=a[a.length-1];if(!q(L))return false;var w=L.s[0][0];
+  /* Alle Sätze klar über dem Zielbereich (mind. 2 Wdh. drüber): sofort mehr Gewicht, nicht erst nach zwei Trainings */
+  if(L.s.every(function(t){return sides(t).every(function(y){return y[1]>=it.hi+2;});}))return true;
   for(var i=a.length-2;i>=0;i--){var x=a[i];if(!q(x)||x.s[0][0]!==w)return false;if((P(L.d)-P(x.d))/864e5>=6)return true;}
   return false;
 }
@@ -2094,10 +2111,24 @@ function tgt1(w,r,it,up){
   /* realistisch: höchstens 1 Wdh. mehr als letztes Mal, auch wenn das noch unter dem Zielbereich liegt */
   return [w,Math.min(it.hi,r+1)];
 }
+/* Gewicht etwas runter? Nur wenn die letzten 3 Trainings mit gleichem Gewicht alle klar unter dem Zielbereich lagen
+   (1. Satz mind. 3 Wdh. unter dem unteren Ende) und sich nichts mehr verbessert hat. Dann ca. 10 % leichter. */
+function dnOf(n,it,l){
+  var a=log[n];if(!a||a.length<3||!l||l.s.some(function(t){return t.length>3;}))return null;
+  var L=a.slice(-3),w=L[2].s[0]&&L[2].s[0][0];if(!(w>0))return null;
+  var ok=L.every(function(x){var f=x.s[0];return f&&f[0]===w&&f[1]>0&&f[1]<=it.lo-3;});
+  if(!ok||L[2].s[0][1]>L[0].s[0][1])return null;
+  var st=w>=40?5:w>=10?2.5:1,nw=Math.floor(w*.9/st)*st;if(nw>=w)nw=w-st;if(!(nw>0))return null;
+  return {w:w,nw:nw,r:L[2].s[0][1]};
+}
 function targets(n,it,l,tot,lr){
-  if(!l)return null;var up=upOK(n,it),out=[];
+  if(!l)return null;var up=upOK(n,it),out=[],dn=up?null:dnOf(n,it,l);
+  if(dn){for(var j=0;j<tot;j++)out.push(lr?[dn.nw,it.lo,dn.nw,it.lo]:[dn.nw,it.lo]);return {t:out,up:false,dn:dn};}
+  /* Tippfehler-Schutz: ein Satz mit weniger als 60 % vom schwersten Satz (z. B. 10 statt 60 kg) zählt wie der 1. Satz */
+  var w0=0;l.s.forEach(function(t){if(t[0]>w0)w0=t[0];});
   for(var s=0;s<tot;s++){
     var ls=l.s[s]||l.s[l.s.length-1];if(!ls){out.push(null);continue;}
+    if(ls.length<=3&&ls[0]>0&&ls[0]<w0*.6&&l.s[0][0]>=w0*.6)ls=[l.s[0][0],ls[1]];
     var a=ls.length>3&&!(ls[1]>0)?tgt1(ls[2],ls[3],it,up):tgt1(ls[0],ls[1],it,up);
     if(lr){var b=ls.length>3?tgt1(ls[2],ls[3],it,up):a;out.push([a[0],a[1],b[0],b[1]]);}
     else out.push(a);
@@ -3662,7 +3693,7 @@ function cleanNuDay(x){
   x=obj(x);var m=[[],[],[],[]],any=false;
   (Array.isArray(x.m)?x.m:[]).slice(0,4).forEach(function(a,i){(Array.isArray(a)?a:[]).forEach(function(it){var c=cleanItem(it);if(c){m[i].push(c);any=true;}});});
   var w=nNum(x.w,0,10000)||0,o={m:m,w:Math.round(w),u:+x.u||0,any:any||w>0},sk=Array.isArray(x.sk)?x.sk.slice(0,4).map(function(v){return v?1:0;}):null;
-  if(sk&&sk.some(Boolean))o.sk=sk;return o;
+  if(sk&&sk.some(Boolean))o.sk=sk;if(x.x){o.x=1;o.any=true;}return o;
 }
 function cleanNuDays(src){var o={};src=obj(src);Object.keys(src).forEach(function(d){if(!DRE.test(d))return;var c=cleanNuDay(src[d]);delete c.any;o[d]=c;});return o;}
 function cleanGoal(x){
@@ -3683,7 +3714,8 @@ function mergeNu(a,b){
 }
 function nDay(d){return NU.d[d]||{m:[[],[],[],[]],w:0,u:0};}
 function nSave(d){var day=NU.d[d];if(day)day.u=Date.now();nuDirty[d.slice(0,7)]=1;bump();persist();}
-function nSum(d){var s={k:0,p:0,c:0,f:0,n:0};nDay(d).m.forEach(function(a){a.forEach(function(x){s.k+=x.k;s.p+=x.p;s.c+=x.c;s.f+=x.f;s.n++;});});return s;}
+/* x = Tag bewusst nicht getrackt: zählt in keiner Auswertung (wie ein leerer Tag), unterbricht aber die Serie nicht */
+function nSum(d,raw){var s={k:0,p:0,c:0,f:0,n:0},dy=nDay(d);if(dy.x&&!raw){s.x=1;return s;}dy.m.forEach(function(a){a.forEach(function(x){s.k+=x.k;s.p+=x.p;s.c+=x.c;s.f+=x.f;s.n++;});});return s;}
 function nWeight(){var T=nTrendPts();return T.length?T[T.length-1].t:null;}
 /* Bedarf: Grundumsatz nach Mifflin-St Jeor × Aktivität (PAL). Ziel: Defizit/Überschuss aus dem Tempo (1 kg Fett ≈ 7.700 kcal). */
 function nTargets(){
@@ -3735,6 +3767,12 @@ function rFood(){
   h+=nWeekStrip(d,T);
   if(!ro&&!(BW[td]&&BW[td].v!=null))h+='<button class="bwnag" data-a="bwjump">'+svgI("weight",20)+'<span><b>Heute noch nicht gewogen</b><small>Jetzt Gewicht eintragen</small></span><i>›</i></button>';
   var mode=NU.g.mode;
+  if(day.x){
+    var rs=nSum(d,true);
+    h+='<section class="card nxday"><div class="nxi">'+svgI("moon",22)+'</div><div><b>Nicht getrackt</b><small>'+(rs.n?NF0.format(rs.k)+' kcal eingetragen, zählt aber nicht':'Zählt nicht in die Auswertung')+'</small></div>'+(ro?'':'<button class="btn sm" data-a="nxday">Doch tracken</button>')+'</section>';
+    h+=hsec("Gewicht");h+=nWeightCard(T);h+=hsec("Auswertung");h+=nMonthCard(T);h+=nHistCard(T);h+=goalCard(T);
+    return h;
+  }
   h+=hsec("Übersicht");
   h+='<section class="card nsum nhero"><div class="nsr">'+nRing(s.k,T.kcal)+'<div class="nsk"><div><span class="lbl">Ziel</span><b>'+NF0.format(T.kcal)+'</b></div><div><span class="lbl">Gegessen</span><b>'+NF0.format(s.k)+'</b></div><div><span class="lbl">'+(mode==="cut"?'Defizit':mode==="bulk"?'Überschuss':'Bedarf')+'</span><b>'+(mode==="keep"?NF0.format(T.tdee):NF0.format(Math.abs(T.delta)))+'</b></div></div></div>'
     +'<div class="nmrs">'+nMiniRing(s.p,T.P,"rp","Eiweiß")+nMiniRing(s.c,T.C,"rc","Kohlenhydrate")+nMiniRing(s.f,T.F,"rf","Fett")+'</div></section>';
@@ -3752,6 +3790,7 @@ function rFood(){
   }
   h+=hsec("Mahlzeiten");
   MEALS.forEach(function(mn,mi){h+=nMealCard(T,d,day,mn,mi);});
+  if(!ro)h+='<button class="nxbtn" data-a="nxday">'+svgI("moon",16)+'Tag nicht tracken</button>';
   h+=hsec("Gewicht");
   h+=nWeightCard(T);
   h+=hsec("Auswertung");
@@ -4121,6 +4160,10 @@ document.addEventListener("click",function(ev){
     ui.sheet=null;nSave(d);render();toast("Gespeichert");
   }
   else if(a==="nedel"&&ui.ne){if(!day)return;var rm2=day.m[ui.ne.m].splice(ui.ne.i,1)[0];ui.sheet=null;nSave(d);render();if(rm2)toast(rm2.n+" gelöscht");}
+  else if(a==="nxday"){
+    var dx=NU.d[d]||(NU.d[d]={m:[[],[],[],[]],w:0,u:0});if(dx.x)delete dx.x;else dx.x=1;nSave(d);render();
+    toast(dx.x?"Okay, "+(d===today()?"heute":fmt(d))+" wird nicht getrackt":"Tag wird wieder getrackt");
+  }
   else if(a==="nskip"){
     var mi=+t.getAttribute("data-m"),dd=NU.d[d]||(NU.d[d]={m:[[],[],[],[]],w:0,u:0});dd.sk=dd.sk||[0,0,0,0];dd.sk[mi]=dd.sk[mi]?0:1;nSave(d);render();
     toast(dd.sk[mi]?MEALS[mi]+" übersprungen. Die Kalorien verteilen sich auf die anderen Mahlzeiten.":MEALS[mi]+" wieder aktiv");
@@ -4301,14 +4344,61 @@ function ibCompare(v,pv,pd,cd,sum){
   /* Was die Veränderung bedeutet */
   var T=[],dm=v.smm!=null&&pv.smm!=null?r1(v.smm-pv.smm):null,df=v.fm!=null&&pv.fm!=null?r1(v.fm-pv.fm):null,wk=days/7;
   if(dm!=null){if(dm>=.3)T.push(["g","Muskeln +"+nf(dm)+" kg","Dein Training wirkt (≈ "+nf(r1(dm/wk))+" kg pro Woche)."]);else if(dm<=-.3)T.push(["w","Muskeln −"+nf(Math.abs(dm))+" kg","Mehr Eiweiß (2 g pro kg), schwer weitertrainieren und das Defizit nicht zu groß wählen."]);else T.push(["m","Muskeln gehalten","Im Cut ist das schon ein Erfolg."]);}
-  if(df!=null){if(df<=-.3)T.push(["g","Fett −"+nf(Math.abs(df))+" kg","≈ "+nf(r1(Math.abs(df)/wk))+" kg pro Woche. Genau so soll es sein."]);else if(df>=.3)T.push(["w","Fett +"+nf(df)+" kg","Die Kalorien waren etwas zu hoch. Auf der Essen-Seite das Ziel prüfen."]);}
-  if(a0.arm!=null&&a1.arm!=null&&a0.leg!=null&&a1.leg!=null){var da=a1.arm-a0.arm,dl=a1.leg-a0.leg;if(dl>da+1)T.push(["g","Beine holen auf","Beine +"+nf(r1(dl))+" %, Arme +"+nf(r1(da))+" %."]);else if(a1.arm-a1.leg>8)T.push(["w","Beine weiter hinten","Arme "+Math.round(a1.arm)+" %, Beine "+Math.round(a1.leg)+" %. Bleib bei 2 Beineinheiten pro Woche."]);}
+  if(df!=null){if(df<=-.3)T.push(["g","Fett −"+nf(Math.abs(df))+" kg","≈ "+nf(Math.round(Math.abs(df)/wk*100)/100)+" kg Fett pro Woche. Genau so soll es sein."]);else if(df>=.3)T.push(["w","Fett +"+nf(df)+" kg","Die Kalorien waren etwas zu hoch. Auf der Essen-Seite das Ziel prüfen."]);}
+  if(a0.arm!=null&&a1.arm!=null&&a0.leg!=null&&a1.leg!=null){var da=a1.arm-a0.arm,dl=a1.leg-a0.leg;if(dl>da+1)T.push(["g","Beine holen auf","Beine +"+nf(r1(dl))+" %, Arme +"+nf(r1(da))+" %."]);else if(a1.arm-a1.leg>8)T.push(["w","Beine weiter hinten","Arme "+Math.round(a1.arm)+" %, Beine "+Math.round(a1.leg)+" %. Eine Beineinheit pro Woche gleicht das aus."]);}
   if(v.vfl!=null&&pv.vfl!=null&&v.vfl>pv.vfl)T.push(["w","Bauchinnenfett gestiegen","Level "+nf(pv.vfl)+" → "+nf(v.vfl)+". Mehr Alltagsbewegung, weniger Zucker und Alkohol."]);
   if(v.ecw!=null&&pv.ecw!=null&&v.ecw-pv.ecw>=.008)T.push(["m","Mehr Wasser außerhalb der Zellen","Kann am Training davor oder an Salz liegen. Gleiche Bedingungen beim Messen."]);
+  /* Kraft im gleichen Zeitraum und Wasseranteil: erklärt, ob „weniger Muskeln“ echt ist */
+  var K=ibStr(pd,cd),dW=v.tbw!=null&&pv.tbw!=null?r1(v.tbw-pv.tbw):null,dF=v.ffm!=null&&pv.ffm!=null?r1(v.ffm-pv.ffm):null;
+  if(dm!=null&&dm<=-.3&&dW!=null&&dW<0&&dF!=null&&dF<0&&Math.abs(dW)>=Math.abs(dF)*.6){
+    T=T.filter(function(x){return x[1].indexOf("Muskeln")!==0;});
+    T.unshift([K.up>K.dn?"g":"m","Muskeln −"+nf(Math.abs(dm))+" kg: vor allem Wasser","Körperwasser −"+nf(Math.abs(dW))+" l. Im Defizit speichern Muskeln weniger Wasser."+(K.up>K.dn?" Deine Kraft ist gestiegen, also kein echter Muskelverlust.":"")]);
+  }
+  if(K.up>K.dn&&K.up>=2)T.push(["g","Stärker geworden",K.up+" von "+(K.up+K.eq+K.dn)+" Übungen mit mehr Gewicht als vor der letzten Messung."]);
   var h='<section class="card ibcmp"><div class="ch"><h2>Vergleich</h2><span class="m">'+fmt(pd)+' → '+fmt(cd)+' · '+days+' Tage</span></div>'+(sum?'<p class="ibsum">'+sum+'</p>':'');
-  h+='<div class="ibctw"><table class="ibct"><thead><tr><th>Wert</th><th>Vorher</th><th>Jetzt</th><th>±</th></tr></thead><tbody>'+body+'</tbody></table></div>';
-  if(T.length)h+='<p class="lbl" style="margin:14px 0 8px">Was das heißt</p><ul class="ibins">'+T.slice(0,4).map(function(x){return '<li class="'+(x[0]==="w"?"w":"g")+'"><span>'+(x[0]==="w"?'!':x[0]==="g"?svgI("check",15):'i')+'</span><div><b>'+esc(x[1])+'</b><small>'+esc(x[2])+'</small></div></li>';}).join("")+'</ul>';
+  /* Besser / schlechter */
+  var BW2=ibBetterWorse(v,pv);
+  h+='<div class="ibbw"><div><p class="lbl pos">Besser geworden</p>'+(BW2.b.length?BW2.b.map(ibBwLi).join(""):'<p class="m">–</p>')+'</div><div><p class="lbl warn">Schlechter geworden</p>'+(BW2.w.length?BW2.w.map(ibBwLi).join(""):'<p class="m">nichts</p>')+'</div></div>';
+  /* Woraus die Gewichtsänderung besteht */
+  var cz=[["Fett",pv.fm,v.fm],["Wasser",pv.tbw,v.tbw],["Eiweiß",pv.prot,v.prot],["Mineralien",pv.mn,v.mn]].filter(function(x){return x[1]!=null&&x[2]!=null;}).map(function(x){return [x[0],r1(x[2]-x[1])];});
+  if(cz.length>=2&&v.w!=null&&pv.w!=null){
+    var mx=Math.max(.5,Math.max.apply(null,cz.map(function(x){return Math.abs(x[1]);}))),dwt=r1(v.w-pv.w);
+    h+='<p class="lbl" style="margin:16px 0 8px">Woraus die '+(dwt<0?'−':'+')+nf(Math.abs(dwt))+' kg bestehen</p><div class="ibcz">'+cz.map(function(x){var p=Math.round(Math.abs(x[1])/mx*50);return '<div><span>'+x[0]+'</span><i><em class="'+(x[1]<0?'n':'p')+' '+(x[0]==="Fett"?(x[1]<0?'ok':'bad'):'')+'" style="width:'+p+'%"></em></i><b>'+(x[1]>0?'+':x[1]<0?'−':'±')+nf(Math.abs(x[1]))+'</b></div>';}).join("")+'</div>';
+  }
+  /* Körperteile vorher → jetzt */
+  if(pv.sl&&v.sl){
+    var parts=[["Arme",[0,1]],["Rumpf",[2]],["Beine",[3,4]]],sm=function(a,ix){var s=0,n=0;ix.forEach(function(i){if(a&&a[i]!=null){s+=a[i];n++;}});return n?Math.round(s/n*100)/100:null;};
+    h+='<p class="lbl" style="margin:16px 0 8px">Körperteile · Muskeln und Fett in kg</p><div class="ibsg"><div class="hd"><span></span><span>Muskeln</span><span>Fett</span></div>'+parts.map(function(p){var l0=sm(pv.sl,p[1]),l1=sm(v.sl,p[1]),f0=sm(pv.fk,p[1]),f1=sm(v.fk,p[1]);
+      return '<div><span>'+p[0]+(p[1].length>1?' <small>je Seite</small>':'')+'</span><span><b>'+(l1!=null?nf(l1):'–')+'</b>'+ibDelta(l0,l1,"","up",100)+'</span><span><b>'+(f1!=null?nf(f1):'–')+'</b>'+ibDelta(f0,f1,"","down",100)+'</span></div>';}).join("")+'</div>';
+  }
+  /* Kraft */
+  if(K.rows.length){
+    h+='<p class="lbl" style="margin:16px 0 8px">Kraft im gleichen Zeitraum</p><div class="ibks">'+K.rows.slice(0,5).map(function(x){return '<div><span>'+esc(shortEx(x.n))+'</span><span class="m">'+nf(x.a)+' →</span><b>'+nf(x.b)+' kg</b>'+ibDelta(x.a,x.b,"","up")+'</div>';}).join("")+'</div>';
+  }
+  if(T.length)h+='<p class="lbl" style="margin:16px 0 8px">Was das heißt</p><ul class="ibins">'+T.slice(0,5).map(function(x){return '<li class="'+(x[0]==="w"?"w":"g")+'"><span>'+(x[0]==="w"?'!':x[0]==="g"?svgI("check",15):'i')+'</span><div><b>'+esc(x[1])+'</b><small>'+esc(x[2])+'</small></div></li>';}).join("")+'</ul>';
+  h+='<details class="nman" style="margin-top:14px"><summary>Alle Werte</summary><div class="ibctw"><table class="ibct"><thead><tr><th>Wert</th><th>Vorher</th><th>Jetzt</th><th>±</th></tr></thead><tbody>'+body+'</tbody></table></div></details>';
   return h+'</section>';
+}
+function ibBwLi(x){return '<div class="ibbl"><span>'+x[0]+'</span><b>'+x[1]+'</b></div>';}
+/* Welche Werte sich verbessert oder verschlechtert haben (nur spürbare Änderungen) */
+function ibBetterWorse(v,pv){
+  var M=[["Gewicht","w","kg",.3,v.pbf!=null&&pv.pbf!=null&&v.pbf<=pv.pbf?"down":null],["Fettmasse","fm","kg",.2,"down"],["Körperfett","pbf","%",.2,"down"],["Muskeln","smm","kg",.2,"up"],["Bauchinnenfett","vfl","",1,"down"],["Phasenwinkel","pa","°",.1,"up"],["Wasser EZW/GKW","ecw","",.003,"down"],["BMI","bmi","",.2,null],["Knochen","bmc","kg",.05,"up"],["Körperzellmasse","bcm","kg",.3,"up"]];
+  var b=[],w=[];
+  M.forEach(function(m){var a=pv[m[1]],c=v[m[1]];if(a==null||c==null||!m[4])return;var d=c-a;if(Math.abs(d)<m[3]-1e-9)return;
+    var txt=(d>0?'+':'−')+(m[1]==="ecw"?String(Math.round(Math.abs(d)*1000)/1000).replace(".",","):nf(Math.abs(d)<.1?Math.abs(d):r1(Math.abs(d))))+(m[2]?' '+m[2]:'');
+    ((d>0)===(m[4]==="up")?b:w).push([m[0],txt]);});
+  if(pv.fk&&v.fk&&pv.fk[2]!=null&&v.fk[2]!=null&&Math.abs(v.fk[2]-pv.fk[2])>=.2)(v.fk[2]<pv.fk[2]?b:w).push(["Bauchfett",(v.fk[2]<pv.fk[2]?'−':'+')+nf(r1(Math.abs(v.fk[2]-pv.fk[2])))+' kg']);
+  return {b:b,w:w};
+}
+/* Bestes Arbeitsgewicht je Übung: bis 4 Wochen vor der alten Messung gegen die 3 Wochen vor der neuen */
+function ibStr(pd,cd){
+  var rows=[],up=0,dn=0,eq=0;
+  Object.keys(log).forEach(function(n){
+    var a=0,b=0;log[n].forEach(function(e){var t=stat(e).top[0];if(!(t>0))return;if(e.d<=pd&&e.d>add(pd,-28)&&t>a)a=t;if(e.d<=cd&&e.d>add(cd,-21)&&e.d>pd&&t>b)b=t;});
+    if(a>0&&b>0){if(b>a)up++;else if(b<a)dn++;else eq++;rows.push({n:n,a:a,b:b,p:(b-a)/a});}
+  });
+  rows.sort(function(x,y){return y.p-x.p;});
+  return {rows:rows,up:up,dn:dn,eq:eq};
 }
 function rBody(){
   var L=ibList(),h=vhead("Körper-Check","Essen");
@@ -4338,6 +4428,7 @@ function rBody(){
   if(pv){
     var dm=v.smm!=null&&pv.smm!=null?r1(v.smm-pv.smm):null,df=v.fm!=null&&pv.fm!=null?r1(v.fm-pv.fm):null,days=Math.round((P(sel)-P(L[ix-1].d))/864e5),sum;
     if(dm!=null&&df!=null)sum=dm>0&&df<0?"Rekomposition: mehr Muskeln und weniger Fett. Besser geht es nicht.":dm>0&&df>0?"Aufbau: Muskeln und etwas Fett sind dazugekommen."+(df>dm?" Mehr Fett als Muskeln, also den Überschuss etwas kleiner machen.":""):dm<0&&df<0?"Diät: Fett ist weg, aber auch etwas Muskulatur."+(Math.abs(dm)>Math.abs(df)/2?" Mehr Eiweiß und schwer weitertrainieren, damit die Muskeln bleiben.":" Das Verhältnis ist in Ordnung."):dm<=0&&df>=0?"Rückschritt: weniger Muskeln, mehr Fett. Prüfe Training, Schlaf und Essen.":"Kaum Veränderung.";
+    if(dm!=null&&df!=null&&dm<0&&df<0&&v.tbw!=null&&pv.tbw!=null&&v.ffm!=null&&pv.ffm!=null&&v.tbw<pv.tbw&&Math.abs(v.tbw-pv.tbw)>=Math.abs(v.ffm-pv.ffm)*.6)sum="Abnehmen läuft: Fett ist weg. Das Minus bei den Muskeln ist vor allem Wasser, das sich im Defizit normal verringert.";
     h+=ibCompare(v,pv,L[ix-1].d,sel,sum);
   }
   /* Was du verbessern kannst: Baustellen und konkrete Schritte zuerst */
@@ -4499,7 +4590,7 @@ function nHistCard(T){
   var N=ui.nR==="30"?30:ui.nR==="90"?90:7,td=today(),D=[];for(var i=N-1;i>=0;i--){var x=add(td,-i);D.push({d:x,s:nSum(x)});}
   var L=D.filter(function(x){return x.s.k>0;}),n=L.length,avg=0,ap=0,bal=0,ok=0,streak=0,tot={k:0,p:0,c:0,f:0},WK=[0,0,0,0,0,0,0],WN=[0,0,0,0,0,0,0];
   L.forEach(function(x){avg+=x.s.k;ap+=x.s.p;bal+=x.s.k-T.tdee;if(nSt(x.d,T)==="pos")ok++;tot.k+=x.s.k;tot.p+=x.s.p;tot.c+=x.s.c;tot.f+=x.s.f;var wd=(P(x.d).getDay()+6)%7;WK[wd]+=x.s.k;WN[wd]++;});if(n){avg/=n;ap/=n;}
-  for(var sd=nSum(td).k>0?td:add(td,-1);nSum(sd).k>0&&streak<400;sd=add(sd,-1))streak++;
+  for(var sd=nSum(td).k>0||nDay(td).x?td:add(td,-1);(nSum(sd).k>0||nDay(sd).x)&&streak<400;sd=add(sd,-1))if(!nDay(sd).x)streak++;
   var h='<section class="card nstat"><div class="ch"><h2>Statistik</h2><div class="seg sm nrs" role="group" aria-label="Zeitraum">'+[7,30,90].map(function(v){return '<button data-a="nrng" data-v="'+v+'" aria-pressed="'+(N===v)+'">'+v+' T</button>';}).join("")+'</div></div>';
   if(!n)return h+'<p class="m" style="margin:0;font-size:14px">In diesem Zeitraum ist noch nichts eingetragen.</p></section>';
   var dk=Math.round(avg-T.kcal),pq=T.P?Math.round(ap/T.P*100):0;
@@ -5179,7 +5270,8 @@ function exCard(it,i,k,len){
   if(nt)h+='<p class="exnt">'+svgI("tune",13)+esc(nt)+'</p>';
   /* Letztes Mal und Ziel heute */
   h+='<div class="exinfo"><div><span>'+(l?'Letztes Mal · '+fmt(l.d):'Letztes Mal')+'</span><b>'+(l?l.s.map(stx).join(" · "):'noch nichts')+'</b></div>'
-    +'<div class="'+(tg&&tg.up?'up':'')+'"><span>'+(tg&&tg.up?'Ziel heute · mehr Gewicht':'Ziel heute')+'</span><b>'+(tg?tg.t.filter(Boolean).map(stx).join(" · "):it.lo+'–'+it.hi+' Wdh.')+'</b></div></div>';
+    +'<div class="'+(tg&&tg.up?'up':'')+'"><span>'+(tg&&tg.up?'Ziel heute · mehr Gewicht':tg&&tg.dn?'Ziel heute · etwas leichter':'Ziel heute')+'</span><b>'+(tg?tg.t.filter(Boolean).map(stx).join(" · "):it.lo+'–'+it.hi+' Wdh.')+'</b></div></div>';
+  if(tg&&tg.dn)h+='<p class="exnt">3 Trainings bei '+tg.dn.r+' Wdh. mit '+nf(tg.dn.w)+' kg. Mit '+nf(tg.dn.nw)+' kg kommst du in '+it.lo+'–'+it.hi+' Wdh. und steigerst dich danach wieder.</p>';
   if(bwx&&!ro)h+='<p class="exnt bwxh">Bei <b>+kg</b> nur dein Zusatzgewicht eintragen. 0 = nur Körpergewicht.</p>';
   h+=prNote(n,i);
   h+=howPanel(n,inf,hk);
@@ -5837,6 +5929,19 @@ if(APP){try{navigator.storage&&navigator.storage.persist&&navigator.storage.pers
 (function(){
   var F="trainings-tracker-ibseed2",d="2026-11-13";if(ro||lsGet(F))return;
   var e=IB[d];if(e&&e.v&&e.v.bmc==null&&e.v.w===84&&e.v.smm===42){var nv=cleanIbV(Object.assign({},e.v,{slm:68.4,bmc:4.16,bcm:48.3,se:[.372,.374,.362,.357,.362]}));if(nv){e.v=nv;e.u=Date.now();bwDirty=true;saveLocal();}}
+  lsSet(F,"1");
+})();
+/* Einmalig: Körper-Check vom 07.12.2026 übernehmen (Fotos vom Bericht). Ein Merker verhindert, dass eine gelöschte Messung wiederkommt. */
+(function(){
+  var F="trainings-tracker-ibseed3",d="2026-12-07";if(ro||lsGet(F))return;
+  if(!IB[d]){var v=cleanIbV({w:82.4,smm:41.1,fm:10.9,pbf:13.2,tbw:52.1,prot:14.3,mn:5.06,ffm:71.5,bmi:25.4,bmr:1915,vfl:4,ecw:.366,pa:7.4,ffmi:22.1,h:180,slm:67.3,bmc:4.21,bcm:47.4,sl:[4.21,4.18,31.4,10.52,10.46],sp:[119.2,118.3,111.4,107.1,106.4],fk:[.4,.4,5.9,1.6,1.5],fp:[54.7,57,130.4,84.6,83.6],se:[.369,.369,.367,.361,.364]}),t=Date.now();
+    if(v){IB[d]={v:v,u:t};if(!BW[d]){BW[d]={v:82.4,u:t};IB[d].b=1;}bwDirty=true;saveLocal();}}
+  lsSet(F,"1");
+})();
+/* Einmalig (07.12., Veits Wunsch): Timer am 06.12. vergessen, das Training dauerte etwa 1 Std. 50 Min. */
+(function(){
+  var F="trainings-tracker-du1206",d="2026-12-06";if(ro||lsGet(F))return;
+  var s=getDur(d);if(s&&s>9000){setDur(d,6600);persist();}
   lsSet(F,"1");
 })();
 /* Einmalig (27.11., Veits Wunsch): Cardio am Ende von Brust + Rücken (FB) und Schultern + Arme (FA) */
