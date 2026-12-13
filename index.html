@@ -1524,7 +1524,17 @@ main.vin>*:nth-child(2){animation-delay:.03s}main.vin>*:nth-child(3){animation-d
 .dock{left:max(10px,env(safe-area-inset-left,0px));right:max(10px,env(safe-area-inset-right,0px));max-width:600px;margin:0 auto;border:1px solid var(--line);border-radius:20px;background:color-mix(in srgb,var(--surface) 90%,transparent);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
 .nxday{display:flex;align-items:center;gap:12px}.nxday>div:nth-child(2){flex:1;display:flex;flex-direction:column;gap:2px}.nxday b{font-size:16px}.nxday small{color:var(--mute);font-size:13px}
 .nxi{width:42px;height:42px;border-radius:14px;display:grid;place-items:center;background:var(--raise);color:var(--mute);flex:none}
-.nxbtn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;padding:12px;border:1px dashed var(--line);border-radius:16px;background:transparent;color:var(--mute);font:inherit;font-size:14px;cursor:pointer}</style>
+.nxbtn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;padding:12px;border:1px dashed var(--line);border-radius:16px;background:transparent;color:var(--mute);font:inherit;font-size:14px;cursor:pointer}.wkpl{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:4px}
+.wkpl li{display:grid;grid-template-columns:30px 1fr auto;align-items:center;gap:10px;padding:9px 12px;border-radius:12px;background:var(--raise);font-size:14px}
+.wkpl li.off{background:transparent;color:var(--mute)}
+.wkpl li.now{box-shadow:inset 0 0 0 1.5px var(--chalk)}
+.wkpl li b{font-weight:700}
+.wkpl li em{font-style:normal;color:var(--mute);font-size:12.5px;display:flex;align-items:center}
+.wkpl li.ok em{color:var(--pos)}
+.wkpn{font-size:12.5px;margin:10px 0 0}
+.exfo{margin:8px 0 0;font-size:12.5px;line-height:1.4;color:var(--mute)}
+.exfo b{color:var(--ink);font-weight:700;margin-right:4px}
+</style>
 <script>window.__t0=Date.now();try{var tt=JSON.parse(localStorage.getItem("trainings-tracker-ui")||"{}");document.documentElement.setAttribute("data-look",tt.look==="light"||tt.look==="auto"?tt.look:"dark");}catch(e){document.documentElement.setAttribute("data-look","dark");}</script>
 
 </head>
@@ -1590,6 +1600,13 @@ function regUnits(){
   WK=ALLK.filter(function(k){return k!==LEG;});
 }
 var USUAL={Mo:"Mo",Di:"Di",Do:"Do",Fr:"FB"};
+/* Fester Wochenplan (13.12., Veits Wunsch): jede Einheit 2× pro Woche, mind. 72 Std. dazwischen.
+   Mi = Ruhetag (Beine optional), Sa = Skitag, So = Ruhetag. Training nach der Arbeit ab STIME. */
+var SCHED={Mo:"FB",Di:"FA",Do:"FB",Fr:"FA"},SFREE={Mi:"Ruhetag · Beine optional",Sa:"Skitag",So:"Ruhetag"},STIME="17:15";
+function schedOf(d){return SCHED[WD[P(d).getDay()]]||null;}
+/* Plan-Einheiten dieser Woche bis gestern, die nicht gemacht wurden */
+function schedMissed(td,ix){var need=0,done=0;for(var d=mon(td);d<td;d=add(d,1)){if(schedOf(d))need++;if(ix.by[d]&&dayKey(d,ix.by[d])!==LEG)done++;}return Math.max(0,need-done);}
+function nextSched(td){for(var i=1;i<8;i++){var d=add(td,i),k=schedOf(d);if(k)return (i===1?"morgen":WDL[P(d).getDay()])+" · "+kTitle(k)+" · "+STIME;}return "";}
 var MG=["Brust","Rücken","Schultern","Bizeps","Trizeps","Beine","Bauch"];
 /* Im Rang zählt Bauch nicht mit (meist Körpergewicht, kein sinnvoller Kraftwert) */
 var RMG=MG.filter(function(g){return g!=="Bauch";});
@@ -2124,6 +2141,11 @@ function dnOf(n,it,l){
 function targets(n,it,l,tot,lr){
   if(!l)return null;var up=upOK(n,it),out=[],dn=up?null:dnOf(n,it,l);
   if(dn){for(var j=0;j<tot;j++)out.push(lr?[dn.nw,it.lo,dn.nw,it.lo]:[dn.nw,it.lo]);return {t:out,up:false,dn:dn};}
+  /* Realistischer Ausgangspunkt (13.12.): War das letzte Training schwächer als eines der 2 davor (letzte 4 Wochen),
+     zählt das bessere. Ein schlechter Tag zieht das Ziel so nicht nach unten. */
+  var rf=l,e1f=function(x){var f=x&&x.s[0];if(!f)return 0;var o=f.length>3&&!(f[1]>0),w=o?f[2]:f[0],r=o?f[3]:f[1];return (w||0)*(1+Math.min(r||0,20)/30);};
+  if(!up)(log[n]||[]).filter(function(x){return x.d<l.d&&(P(l.d)-P(x.d))/864e5<=28;}).slice(-2).forEach(function(x){if(e1f(x)>e1f(rf)&&e1f(x)>e1f(l)*1.04&&x.s.length>=l.s.length)rf=x;});
+  var src=l;l=rf;
   /* Tippfehler-Schutz: ein Satz mit weniger als 60 % vom schwersten Satz (z. B. 10 statt 60 kg) zählt wie der 1. Satz */
   var w0=0;l.s.forEach(function(t){if(t[0]>w0)w0=t[0];});
   for(var s=0;s<tot;s++){
@@ -2133,7 +2155,19 @@ function targets(n,it,l,tot,lr){
     if(lr){var b=ls.length>3?tgt1(ls[2],ls[3],it,up):a;out.push([a[0],a[1],b[0],b[1]]);}
     else out.push(a);
   }
-  return {t:out,up:up};
+  return {t:out,up:up,ref:l!==src?l:null,base:l};
+}
+/* Eine Zeile „Fokus“: worauf es heute bei dieser Übung ankommt */
+function focusTxt(tg,it){
+  if(!tg||tg.dn)return "";
+  var t=tg.t.filter(Boolean),b=tg.base,r=function(x){return x.length>3&&!(x[1]>0)?x[3]:x[1];};
+  if(!t.length)return "";
+  if(tg.up)return "Mehr Gewicht: "+nf(t[0][0])+" kg. Dass die Wdh. dabei auf "+it.lo+" fallen, ist normal.";
+  if(t.every(function(x){return x[1]>=it.hi&&(x.length<4||x[3]>=it.hi);}))return "Gewicht halten und in allen Sätzen "+it.hi+" Wdh. sauber schaffen, dann kommt mehr Gewicht.";
+  var bs=b&&b.s;if(bs&&bs.length>1&&bs[0]&&bs[1]&&bs[0][0]===bs[1][0]&&r(bs[0])-r(bs[1])>=3)return "Satz 2 fällt stark ab ("+r(bs[0])+" → "+r(bs[1])+"). Davor 2–3 Min Pause, dann schaffst du mehr.";
+  var low=t.some(function(x){return x[1]<it.lo;});
+  if(low)return "Gewicht bleibt. Pro Training 1 Wdh. mehr, bis du bei "+it.lo+"–"+it.hi+" bist.";
+  return "Gleiches Gewicht, pro Satz 1 Wdh. mehr. Bei "+it.hi+" Wdh. in allen Sätzen geht das Gewicht hoch.";
 }
 function warmKg(l){if(!l)return null;var w=stat(l).top[0];if(!(w>0))return null;var h=w*.5;return w<20?Math.round(h*2)/2:Math.round(h/2.5)*2.5;}
 function dateIndex(){return memo("ix",dateIndex0);}
@@ -2580,7 +2614,7 @@ function readiness(k,R){
    noch nicht erholt ist oder dieselbe Einheit zuletzt schon dran war. Beine laufen außer Konkurrenz. */
 function recommend(){
   return memo("reco"+Math.floor(Date.now()/60000),function(){
-    var R=recovery(),td=today(),ix=dateIndex(),usual=USUAL[WD[P(td).getDay()]]||null,lastK=null,opts=[];
+    var R=recovery(),td=today(),ix=dateIndex(),usual=schedOf(td),miss=WD[P(td).getDay()]==="Mi"?schedMissed(td,ix):0,lastK=null,opts=[];
     var days=Object.keys(ix.by).filter(function(d){return d<td;}).sort();
     if(days.length)lastK=dayKey(days[days.length-1],ix.by[days[days.length-1]]);
     WK.forEach(function(k,idx){
@@ -2589,12 +2623,12 @@ function recommend(){
       stale=ns?stale/ns/7:0;
       /* Hauptplan (FB, FA) bevorzugen, selten genutzte Einheiten (Mo, Di, Do) nur, wenn sie deutlich besser passen */
       var main=k==="FB"||k==="FA"?.25:/^(Mo|Di|Do)$/.test(k)?-.2:0;
-      opts.push({k:k,rd:rd,last:lastByKey()[k]||null,sc:rd.r+stale*.22+main-(rd.min<.5?.4:rd.min<.75?.15:0)-(k===lastK?.12:0)+(k===usual?.03:0)-idx*.001});
+      opts.push({k:k,rd:rd,last:lastByKey()[k]||null,sc:rd.r+stale*.22+main-(rd.min<.5?.4:rd.min<.75?.15:0)-(k===lastK?.12:0)+(k===usual?.6:0)-idx*.001});
     });
     opts.sort(function(a,b){return b.sc-a.sc;});
     var best=opts[0];
     if(!best)return {R:R,opts:[],best:null,rest:false,leg:{k:LEG,rd:readiness(LEG,R)}};
-    return {R:R,opts:opts,best:best,rest:best.rd.min<.5&&best.rd.r<.7,leg:{k:LEG,rd:readiness(LEG,R)}};
+    return {R:R,opts:opts,best:best,rest:best.rd.min<.5&&best.rd.r<.7,plan:usual,free:!usual&&!miss,miss:miss,leg:{k:LEG,rd:readiness(LEG,R)}};
   });
 }
 /* ---------- Rang-System: Kraft im Verhältnis zum Körpergewicht, je Übung, Muskelgruppe und Körper ---------- */
@@ -2629,6 +2663,10 @@ function rankName(st){var t=tierOf(st);return t===8?TIERS[8][0]:TIERS[t][0]+" "+
 /* Zusätzliche Richtwerte (pro Hantel): Sigma Curls = Kurzhantel-Curl mit aufgelegtem Ellbogen an steiler Bank (wie Spider-/Preacher-Curl),
    deutlich schwerer als freie Curls; Hammer Curls pro Hantel */
 REF["Sigma curls"]=.2;REF["Hammer curls"]=.28;
+/* Abgleich 13.12. mit Veits Übungen und Maschinen: Brustpresse geht schräg nach oben (wie Schrägbank-Maschine),
+   Kabel- und Steckmaschinen im Studio zeigen hohe Gewichte (Umlenkrollen). Ziel: alle Übungen auf vergleichbarer Skala. */
+REF["Brustpresse (Maschine)"]=.95;REF["Latziehen weit"]=1.15;REF["Latziehen eng"]=1.15;REF["Rudern (Maschine/Kabel)"]=1.1;
+REF["Hintere Schulter"]=1.2;REF["Kabel-Seitheben"]=.17;REF["Sigma curls"]=.23;REF["Stange im stehen"]=.5;REF["Schulterpresse Multipresse"]=1.0;
 function exRef(n){if(REF[n])return REF[n];
   /* umbenannte Übung: Richtwert der ursprünglichen Übung */
   var o0=null;Object.keys(SW).forEach(function(o){if(SW[o]===n&&REF[o])o0=o;});if(o0)return REF[o0];
@@ -2829,7 +2867,8 @@ function rRank(){
       +'</div><p class="m rweak">Ausbaufähig: <b>'+weak+'</b></p></section>';
   }
   /* Seitenvergleich: nur für Übungen, die links und rechts einzeln eingetragen wurden */
-  var lrN=Object.keys(rd.ex).filter(function(n){return rd.ex[n].lr;});
+  /* Langhantel/SZ-Stange: beidhändig, ein früherer L/R-Eintrag ergibt keinen echten Seitenvergleich */
+  var lrN=Object.keys(rd.ex).filter(function(n){return rd.ex[n].lr&&(lrOf(n)||!/stange|langhantel/i.test(n));});
   if(lrN.length)h+='<section class="card"><div class="ch"><h2>Links und rechts</h2><span class="m">geschätztes 1RM</span></div><div class="rl">'
     +lrN.map(function(n){var q=rd.ex[n].lr,df=Math.round((q[1]/q[0]-1)*100),mxs=Math.max(q[0],q[1]);return '<div class="lrr"><b>'+esc(n)+'</b><div class="lrb"><span>L</span><span class="pfb"><i style="width:'+(q[0]/mxs*100).toFixed(1)+'%"></i></span><span>'+NF1.format(q[0])+' kg</span><span>R</span><span class="pfb"><i style="width:'+(q[1]/mxs*100).toFixed(1)+'%"></i></span><span>'+NF1.format(q[1])+' kg</span></div><small class="m">'+(Math.abs(df)<3?'Beide Seiten sind gleich stark.':(df>0?'Rechts':'Links')+' ist '+Math.abs(df)+' % stärker.')+'</small></div>';}).join("")+'</div></section>';
   var cur=b?tierOf(b.rk.st):-1;
@@ -3378,20 +3417,25 @@ function heroCard(ix){
       +(ro?'':'<button class="btn wide" data-a="restun">Doch trainieren</button>')+'</section>';
   }
   if(!b)return h+'<div class="top"><div><p class="lbl">Heute</p><h2>Kein Plan</h2></div></div><p class="m" style="margin:0">Lege im Tab „Plan“ eine Einheit an.</p>'+(ro?'':'<button class="btn wide" data-a="view" data-v="p">Zum Plan</button>')+'</section>';
-  if(rc.rest){
+  var wdT=WD[P(td).getDay()],free=rc.free;
+  if(free){
+    var ski=wdT==="Sa",nx=nextSched(td);
+    h+='<div class="top"><div><p class="lbl">Heute · '+esc(longDate(td))+' · Wochenplan</p><h2>'+(ski?'Skitag':'Ruhetag')+'</h2></div><span class="pill ok">'+svgI("moon",14)+'frei</span></div>'
+      +'<div class="rest"><span class="ri">'+svgI("moon",26)+'</span><p class="m" style="font-size:14.5px">'+(ski?'Viel Spaß auf der Piste. Die Beine bekommen heute genug.':wdT==="Mi"?'Oberkörper erholt sich. Beine kannst du heute extra machen, wenn du magst.':'Erholung läuft, Muskeln wachsen in der Pause.')+(nx?' Nächstes Training: <b style="color:var(--ink)">'+esc(nx)+'</b>.':'')+'</p></div>';
+  }else if(rc.rest){
     var mi=b.rd.minId;
     h+='<div class="top"><div><p class="lbl">Heute · '+esc(longDate(td))+'</p><h2>Lieber Pause</h2></div><span class="pill warn">Erholung</span></div>'
       +'<div class="rest"><span class="ri">'+svgI("moon",26)+'</span><p class="m" style="font-size:14.5px">Deine Muskeln sind noch nicht erholt. '+(mi?esc(MUS15[mi][0])+' ist in ca. '+fHours(R.m[mi].left)+' wieder bereit. ':'')+'Muskeln wachsen in der Pause.</p></div>'+(ro?'':'<button class="btn pri wide" data-a="restday">'+svgI("moon",17)+'Heute Ruhetag eintragen</button>');
   }else{
     var list=planList(b.k),hint2=kHint(b.k);
-    h+='<div class="top"><div><p class="lbl">Empfohlen für heute</p><h2>'+esc(kTitle(b.k))+'</h2>'+(hint2?'<p class="hint">'+esc(hint2)+'</p>':'')+'</div>'+pring(b.rd.r,60)+'</div>'
+    h+='<div class="top"><div><p class="lbl">'+(rc.plan===b.k?'Laut Wochenplan · ab '+STIME:!rc.plan&&rc.miss?'Verpasstes Training nachholen':'Empfohlen für heute')+'</p><h2>'+esc(kTitle(b.k))+'</h2>'+(hint2?'<p class="hint">'+esc(hint2)+'</p>':'')+'</div>'+pring(b.rd.r,60)+'</div>'
       +gChips(b.k,R)
       +'<div class="meta"><span>'+list.length+' Übungen</span><span>'+kSets(list)+' Sätze</span><span>'+svgI("clock",15)+'ca. '+estMin(list)+' Min</span>'+(b.last?'<span>zuletzt '+relAgo(b.last)+'</span>':'')+'</div>'
       +'<ul class="prev">'+list.slice(0,4).map(function(it){return '<li><span>'+esc(it.n)+'</span><span>'+it.s+'×'+it.lo+'–'+it.hi+'</span></li>';}).join("")+(list.length>4?'<li><span class="m">+ '+(list.length-4)+' weitere</span><span></span></li>':'')+'</ul>';
     if(!ro)h+='<div class="hgo2"><button class="btn pri lg" data-a="start" data-k="'+b.k+'">Training starten</button><button class="btn lg" data-a="restday">'+svgI("moon",17)+'Ruhetag</button></div>';
   }
-  if(!ro)h+='<div class="alts"><p class="lbl">'+(rc.rest?'Trotzdem trainieren':'Oder lieber')+'</p><div class="altrow" data-sx="alt">'
-    +rc.opts.filter(function(o){return rc.rest||o.k!==b.k;}).map(function(o){return altCard(o,false);}).join("")+(ALLK.indexOf(LEG)>-1?altCard(rc.leg,true):"")
+  if(!ro)h+='<div class="alts"><p class="lbl">'+(rc.rest||free?'Trotzdem trainieren':'Oder lieber')+'</p><div class="altrow" data-sx="alt">'
+    +rc.opts.filter(function(o){return rc.rest||free||o.k!==b.k;}).map(function(o){return altCard(o,false);}).join("")+(ALLK.indexOf(LEG)>-1?altCard(rc.leg,true):"")
     +'<button class="alt ex" data-a="start" data-k="'+FREE+'"><span class="altp">frei</span><b>Freies Training</b><small>ohne Vorlage</small></button></div></div>';
   return h+'</section>';
 }
@@ -3658,7 +3702,34 @@ var ALLT3=("Beerenmix TK (Erdbeere, Johannisbeere, Blaubeere)|40|0.8|6.5|0.4|100
   +"Magerquark (Becher 250 g)|170|30|10|0.5|250|Becher;Hüttenkäse (Becher 200 g)|190|25|7|4.5|200|Becher;Hähnchenbrust Aufschnitt (100 g)|105|22|1|1.5|100|Packung;Putenbrust Aufschnitt (100 g)|100|21|1|1.5|100|Packung;Eiweißbrot (Scheibe 50 g)|130|11|5|6|50|Scheibe;Protein Wrap (1 Stück)|170|10|20|4|60|Stück;Reiswaffeln (2 Stück)|75|1.6|16|0.6|20|Portion;Erdnussbutter (EL)|90|4|1.5|7.5|15|EL;Honig (TL)|30|0|8|0|10|TL;"
   +"Lidl Chef Select Hähnchen-Curry mit Reis|520|28|70|13|400|Packung;Lidl Chef Select Chili con Carne|430|26|45|14|400|Packung;Lidl Chef Select Lasagne Bolognese|560|26|52|26|400|Packung;Lidl Chef Select Pasta Bolognese|500|22|65|15|400|Packung;Lidl Chef Select Wrap Hähnchen|420|20|42|18|220|Stück;Edeka Sushi Box (8 Stück)|340|12|60|5|250|Box;Edeka Hähnchen-Wrap (Kühltheke)|390|20|40|16|200|Stück;Penny Nudelsalat (Becher)|560|12|50|34|250|Becher;Fertiggericht Hähnchen mit Reis (Kühltheke)|480|30|60|12|400|Packung;Fertiggericht Rindergulasch mit Nudeln|520|30|55|18|400|Packung;Frosta Hähnchen Curry|550|30|70|15|500|Beutel;Frosta Paella|560|28|78|14|500|Beutel;Dr. Oetker Ristorante Salami|880|33|86|44|320|Pizza;Gustavo Gusto Pizza Salami|900|38|105|35|420|Pizza;Protein Pizza (TK)|650|50|60|20|350|Pizza;"
   +"Red Bull (250 ml)|113|0|27|0|250|Dose;Red Bull Sugarfree (250 ml)|8|0|0|0|250|Dose;Monster Energy (500 ml)|235|0|55|0|500|Dose;Monster Ultra (500 ml)|5|0|1|0|500|Dose;Coca-Cola (0,5 l)|212|0|53|0|500|Flasche;Coca-Cola Zero (0,5 l)|1|0|0|0|500|Flasche;Apfelschorle (0,5 l)|125|0|30|0|500|Flasche;Bier (0,5 l)|210|2.5|16|0|500|Flasche;Haribo (Handvoll 30 g)|103|2|23|0.1|30|Portion").split(";").map(function(s){var a=s.split("|"),g=+a[5],r=function(x){return Math.round(+x/g*1000)/10;};return [a[0],r(a[1]),r(a[2]),r(a[3]),r(a[4]),g,a[6]];});
-(function(){FDB=FDB.filter(function(r){return r[0].indexOf("McDonald's ")!==0;});var have={};FDB.forEach(function(r){have[r[0].toLowerCase()]=1;});FDB4.concat(MCD,BAK,ALLT,ALLT2,ALLT3).forEach(function(r){if(!have[r[0].toLowerCase()]){FDB.push(r);have[r[0].toLowerCase()]=1;}});})();
+/* Teil 4 (13.12.): Fertiggerichte (TK, Dose, Kühlregal), Skihütte, Weihnachtsmarkt, Burger King/KFC/Subway, High-Protein, Snacks.
+   Durchschnittswerte pro Portion bzw. Packung, keine Herstellerangaben → auf 100 g umgerechnet */
+var ALLT4=("Schlemmerfilet Bordelaise (Fertiggericht, TK)|480|50|14|24|380|Packung;TK-Pizza Margherita (Fertiggericht)|780|30|100|27|350|Pizza;TK-Pizza Thunfisch (Fertiggericht)|820|40|95|30|360|Pizza;Protein-Pizza (Fertiggericht, TK)|700|60|60|22|350|Pizza;"
+  +"TK-Lasagne Bolognese (Fertiggericht)|600|27|60|28|400|Packung;TK-Nudelpfanne Hähnchen (Fertiggericht)|560|28|65|19|450|Packung;TK-Paella (Fertiggericht)|520|25|70|14|450|Packung;TK-Hähnchen-Curry mit Reis (Fertiggericht)|540|27|75|13|450|Packung;"
+  +"TK-Chili con Carne (Fertiggericht)|430|28|45|13|400|Packung;TK-Gemüsepfanne mit Hähnchen (Fertiggericht)|380|30|35|12|450|Packung;TK-Bami Goreng (Fertiggericht)|520|22|70|16|450|Packung;TK-Nasi Goreng (Fertiggericht)|560|22|78|17|450|Packung;"
+  +"TK-Spaghetti Bolognese (Fertiggericht)|530|24|72|15|450|Packung;TK-Tortellini Käse-Sahne (Fertiggericht)|620|22|70|28|450|Packung;TK-Kartoffelgratin (Fertiggericht)|480|12|35|32|400|Packung;TK-Rahmspinat mit Kartoffeln (Fertiggericht)|360|10|40|17|400|Packung;"
+  +"TK-Hähnchen-Nuggets (Fertiggericht)|560|30|38|32|250|Portion;TK-Chicken Wings (Fertiggericht)|520|42|8|36|250|Portion;TK-Frühlingsrollen (Fertiggericht)|440|9|55|20|200|Portion;TK-Kaiserschmarrn (Fertiggericht)|650|16|95|22|350|Packung;TK-Germknödel mit Vanillesoße (Fertiggericht)|560|13|95|14|300|Portion;"
+  +"Dosen-Ravioli (Fertiggericht)|440|16|60|14|400|Dose;Dosen-Linseneintopf mit Würstchen (Fertiggericht)|480|26|45|20|400|Dose;Dosen-Erbseneintopf (Fertiggericht)|420|22|40|17|400|Dose;Dosen-Chili con Carne (Fertiggericht)|440|28|40|17|400|Dose;Dosen-Gulaschsuppe (Fertiggericht)|300|18|20|15|400|Dose;"
+  +"5-Minuten-Terrine (Fertiggericht)|340|10|58|7|500|Becher;Instant-Nudeln (Fertiggericht)|330|7|45|14|70|Packung;Mikrowellen-Reis (Beutel 250 g)|390|8|80|4|250|Beutel;Mikrowellen-Reis (halber Beutel)|195|4|40|2|125|Portion;"
+  +"Frische Tortellini mit Soße (Fertiggericht, Kühlregal)|650|24|80|25|400|Portion;Frische Gnocchi gebraten (Packung)|700|14|130|12|400|Packung;Hähnchenbrust gegart (Kühlregal)|165|33|1|3|150|Packung;Salat-Bowl Hähnchen (Supermarkt)|430|28|40|16|350|Schale;"
+  +"Nudelsalat (Supermarkt, Becher)|500|10|45|31|250|Becher;Kartoffelsalat (Supermarkt, Becher)|400|5|35|26|250|Becher;Wrap Hähnchen (Supermarkt, 2 Hälften)|430|22|45|17|200|Packung;Sandwich Hähnchen (Supermarkt)|380|22|38|15|180|Packung;Sandwich Thunfisch-Ei (Supermarkt)|400|20|35|19|180|Packung;Sushi-Box (Supermarkt)|420|14|70|8|300|Box;"
+  +"Skihütte Kaiserschmarrn mit Apfelmus|900|20|120|36|450|Teller;Skihütte Germknödel mit Vanillesoße|700|16|110|22|400|Portion;Skihütte Kasspatzn mit Röstzwiebeln|950|35|80|52|450|Teller;Skihütte Gulaschsuppe mit Brot|550|28|45|26|450|Schüssel;Skihütte Gulasch mit Knödel|850|45|65|42|500|Teller;"
+  +"Skihütte Spaghetti Bolognese|750|30|100|24|500|Teller;Skihütte Currywurst mit Pommes|850|25|75|48|450|Teller;Skihütte Pommes|480|6|60|23|200|Portion;Skihütte Schnitzel mit Pommes|1000|45|80|52|550|Teller;Skihütte Wiener Würstchen mit Brot|450|18|35|26|200|Portion;"
+  +"Skihütte Leberkäse mit Spiegelei und Brot|800|32|35|58|350|Teller;Skihütte Frittatensuppe|200|8|20|9|350|Schüssel;Skihütte Kaspressknödelsuppe|380|15|30|21|400|Schüssel;Skihütte Brettljause (Speck, Käse, Brot)|800|35|45|52|350|Brett;Skihütte Apfelstrudel mit Vanillesoße|550|7|70|26|250|Portion;"
+  +"Skihütte Pizza|900|35|105|36|400|Pizza;Skihütte Burger mit Pommes|1100|45|100|56|500|Teller;Skihütte Chili con Carne mit Brot|650|35|65|25|450|Schüssel;Skihütte Tiroler Gröstl mit Spiegelei|850|32|60|52|450|Teller;Skihütte Kartoffelsuppe mit Würstchen|450|16|40|25|400|Schüssel;Skihütte Erbseneintopf|400|22|40|15|400|Schüssel;"
+  +"Skihütte Heiße Schokolade|200|7|28|7|250|Tasse;Skihütte Heiße Schokolade mit Sahne|300|8|30|16|280|Tasse;Skihütte Glühwein|180|0|20|0|200|Becher;Skihütte Jagertee|200|0|20|0|200|Becher;Skihütte Radler (0,5 l)|200|1.5|35|0|500|Glas;Skihütte Bier (0,5 l)|210|2.5|16|0|500|Glas;"
+  +"Skihütte Almdudler (0,5 l)|170|0|42|0|500|Glas;Skihütte Apfelschorle (0,5 l)|125|0|30|0|500|Glas;Skihütte Cappuccino|90|5|7|4.5|200|Tasse;"
+  +"Weihnachtsmarkt Glühwein (Tasse)|200|0|25|0|200|Tasse;Weihnachtsmarkt Kinderpunsch (Tasse)|150|0|37|0|200|Tasse;Weihnachtsmarkt Bratwurst im Brötchen|400|14|30|25|180|Stück;Weihnachtsmarkt Gebrannte Mandeln (Tüte 100 g)|500|14|50|28|100|Tüte;"
+  +"Weihnachtsmarkt Reibekuchen mit Apfelmus (3 Stück)|500|6|55|28|300|Portion;Weihnachtsmarkt Langos mit Käse|600|17|65|30|250|Stück;Weihnachtsmarkt Crêpe mit Nutella|450|8|60|19|170|Stück;Lebkuchen (Stück)|150|2|25|5|40|Stück;Plätzchen (3 Stück)|150|2|19|7.5|30|Portion;Stollen (Scheibe)|190|3|26|8|50|Scheibe;Spekulatius (5 Stück)|160|2|24|6|35|Portion;"
+  +"Burger King Whopper|630|28|50|35|270|Stück;Burger King Whopper Menü (mit mittleren Pommes, Getränk extra)|960|32|92|51|385|Menü;Burger King Chicken Nuggets (9 Stück)|430|22|27|26|150|Portion;Burger King Long Chicken|600|22|55|33|220|Stück;Burger King Pommes mittel|330|4|42|16|115|Portion;"
+  +"KFC Hot Wings (6 Stück)|480|36|18|30|180|Portion;KFC Original Chicken (2 Teile)|500|44|14|30|240|Portion;KFC Zinger Burger|480|26|45|21|200|Stück;Subway Chicken Teriyaki (15 cm)|380|26|52|6|250|Stück;Subway Chicken Teriyaki (30 cm)|760|52|104|12|500|Stück;"
+  +"Subway Tuna (15 cm)|450|19|42|23|240|Stück;Subway Italian B.M.T. (15 cm)|410|20|44|17|230|Stück;Subway Veggie Delite (15 cm)|230|9|40|3|170|Stück;Nordsee Backfisch-Baguette|560|22|60|25|250|Stück;"
+  +"Proteinbrot (Scheibe)|130|13|4|7|50|Scheibe;Proteinbrötchen|190|18|10|8|70|Stück;Protein-Wrap (Tortilla)|180|12|20|5|60|Stück;Protein-Eis (Becher 500 ml)|350|30|40|8|330|Becher;Geflügel-Wiener (2 Stück)|180|14|1|13|100|Portion;"
+  +"Skyr mit Haferflocken und Beeren|420|30|60|5|400|Schüssel;Magerquark mit Whey und Beeren|350|55|20|3|400|Schüssel;Hüttenkäse-Brot (2 Scheiben)|380|26|42|10|250|Portion;Thunfisch-Wrap selbstgemacht|430|35|40|13|250|Stück;Hähnchen-Reis-Bowl selbstgemacht|600|50|70|10|450|Bowl;"
+  +"Rinderhack-Reis-Pfanne|700|40|70|26|450|Teller;Chicken-Burrito selbstgemacht|650|45|70|18|400|Stück;Protein-Shake mit Milch (30 g Whey, 300 ml Milch 1,5 %)|260|33|17|6|330|Shake;Protein-Shake mit Wasser (30 g Whey)|115|23|2|1.8|330|Shake;Bananen-Whey-Shake (mit Milch)|360|35|40|6|450|Shake;"
+  +"Reiswaffeln mit Schokolade (2 Stück)|170|2.5|20|8.5|34|Portion;Protein-Chips (Packung 50 g)|200|20|20|4|50|Packung;Studentenfutter (Handvoll)|140|4|12|9|30|Handvoll;Beef Jerky (Packung 50 g)|130|23|6|1.5|50|Packung;Salzbrezeln (Handvoll)|115|3|23|0.8|30|Handvoll;"
+  +"Popcorn gesalzen (Portion)|190|3|24|9|40|Portion;Kinder Bueno (2 Riegel)|250|4|24|15|43|Packung;Kinder Country|120|2.5|12|7|23.5|Riegel;Milka Schokolade (Tafel 100 g)|530|6.5|58|30|100|Tafel;Ritter Sport (Tafel 100 g)|540|6|52|34|100|Tafel;Pick Up! Choco|125|1.5|16|6|28|Riegel;Oreo (3 Kekse)|140|1.5|21|6|30|Portion;Butterkekse (5 Stück)|100|1.7|17|2.6|22|Portion").split(";").map(function(s){var a=s.split("|"),g=+a[5],r=function(x){return Math.round(+x/g*1000)/10;};return [a[0],r(a[1]),r(a[2]),r(a[3]),r(a[4]),g,a[6]];});
+(function(){FDB=FDB.filter(function(r){return r[0].indexOf("McDonald's ")!==0;});var have={};FDB.forEach(function(r){have[r[0].toLowerCase()]=1;});FDB4.concat(MCD,BAK,ALLT,ALLT2,ALLT3,ALLT4).forEach(function(r){if(!have[r[0].toLowerCase()]){FDB.push(r);have[r[0].toLowerCase()]=1;}});})();
 /* ---------- Eigene Rezepte: Zutaten zusammenstellen, als Lebensmittel speichern ---------- */
 function recHtml(){
   var rc=ui.rc,tk=0,tg=0;rc.items.forEach(function(x){tk+=x.k;tg+=x.g||0;});
@@ -3886,7 +3957,7 @@ function foodHtml(){
   }
   if(ui.rc)h+=recHtml();
   h+='<div class="nfsb"><span aria-hidden="true">'+svgI("search",18)+'</span><label class="vh" for="nf-q">Lebensmittel suchen</label><input id="nf-q" type="search" autocomplete="off" enterkeyhint="search" placeholder="Suchen, z. B. Schnitzelsemmel" value="'+esc(st.q)+'"></div>';
-  h+='<div class="altrow nfcat" data-sx="nfcat">'+["Prep My Meal","Semmel","Bäckerei","Skyr","McDonald's","Protein","Döner","Pizza","Riegel","Flasche"].map(function(c){return '<button class="chip'+(st.q===c?' on':'')+'" data-a="nfq" data-v="'+esc(c)+'">'+esc(c)+'</button>';}).join("")+'</div>';
+  h+='<div class="altrow nfcat" data-sx="nfcat">'+["Prep My Meal","Fertiggericht","Skihütte","Protein","Skyr","McDonald's","Burger King","Subway","Bäckerei","Semmel","Döner","Pizza","Weihnachtsmarkt","Riegel","Flasche"].map(function(c){return '<button class="chip'+(st.q===c?' on':'')+'" data-a="nfq" data-v="'+esc(c)+'">'+esc(c)+'</button>';}).join("")+'</div>';
   h+='<div class="nfl" id="nf-list">'+nfListHtml(st.q)+'</div>';
   if(!ui.rc&&!ro)h+='<button class="btn wide ghost" data-a="rcnew">+ Eigenes Rezept erstellen</button>';
   h+='<details class="nman"'+(st.man?' open':'')+'><summary>Selbst eintragen</summary><div class="panel"><label for="nm-n">Name</label><input id="nm-n" maxlength="60" placeholder="z. B. Mensa-Essen" value="'+esc(st.q)+'"><div class="grid3"><label for="nm-k">kcal<input id="nm-k" inputmode="numeric"></label><label for="nm-p">Eiweiß g<input id="nm-p" inputmode="decimal"></label><label for="nm-g">Menge g<input id="nm-g" inputmode="numeric" placeholder="optional"></label></div><div class="grid3"><label for="nm-c">KH g<input id="nm-c" inputmode="decimal"></label><label for="nm-f">Fett g<input id="nm-f" inputmode="decimal"></label><span></span></div>'
@@ -5144,13 +5215,22 @@ function renameUI(k){
   return '<div class="panel" role="group" aria-label="Einheit umbenennen"><label for="rn-in">Name der Einheit</label><div class="inl"><input id="rn-in" maxlength="40" autocomplete="off" enterkeyhint="done" value="'+esc(kTitle(k))+'"><button class="btn pri" data-a="rnok" data-k="'+k+'">Speichern</button></div>'
     +'<div class="btnrow">'+(PX.tn[k]?'<button class="btn sm" data-a="rnreset" data-k="'+k+'">Ursprünglicher Name</button>':'')+'<button class="btn sm ghost" data-a="rnno">Abbrechen</button></div></div>';
 }
+/* Wochenkalender: fester Plan Mo–So, heute markiert, erledigte Tage mit Haken */
+function weekCard(){
+  var td=today(),m=mon(td),ix=dateIndex(),h='<section class="card wkp"><div class="ch"><h2>Deine Woche</h2><span class="m" style="font-size:13px">Training ab '+STIME+'</span></div><ul class="wkpl">';
+  for(var i=0;i<7;i++){
+    var d=add(m,i),wd=WD[P(d).getDay()],k=SCHED[wd],done=!!ix.by[d],rest=!!ix.rest[d];
+    h+='<li class="'+(d===td?'now':'')+(k?'':' off')+(done?' ok':'')+'"><b>'+wd+'</b><span>'+esc(k?kTitle(k):SFREE[wd])+'</span><em>'+(done?svgI("check",14):k&&d>=td?STIME:k&&!rest?'offen':'')+'</em></li>';
+  }
+  return h+'</ul><p class="m wkpn">Jede Einheit 2× pro Woche mit mind. 72 Std. Pause. Training verpasst? Am Mittwoch nachholen. Sonntag bleibt frei, weil Montag wieder Brust + Rücken ist.</p></section>';
+}
 function rPlan(){
-  var R=recovery(),rc=recommend(),lbk=lastByKey(),h=vhead("Plan","Deine Einheiten");
+  var R=recovery(),rc=recommend(),lbk=lastByKey(),h=vhead("Plan","Deine Einheiten")+weekCard();
   var grp=null;
   ALLK.forEach(function(k){
     /* Feste Pläne (Brust + Rücken, Schultern + Arme, eigene, Beine) oben, alte Pläne darunter */
     var gk=/^(Mo|Di|Do)$/.test(k)?"old":"main";if(gk!==grp){h+='<p class="plh'+(gk==="old"?' old':'')+'">'+(gk==="old"?'Alte Pläne':'Feste Pläne')+'</p>';grp=gk;}
-    var list=planList(k),rd=readiness(k,R),open=!!ui.planOpen[k],isRec=!rc.rest&&rc.best.k===k,hint=kHint(k),la=lbk[k];
+    var list=planList(k),rd=readiness(k,R),open=!!ui.planOpen[k],isRec=!rc.rest&&!rc.free&&rc.best.k===k,hint=kHint(k),la=lbk[k];
     h+='<article class="card wko'+(isRec?' rec':'')+'" style="--rc:'+recColor(rd.r)+'"><button class="wkh" data-a="popen" data-k="'+k+'" aria-expanded="'+open+'"><span class="wkt2">'
       +(isRec||k===LEG?'<span class="wkl">'+(isRec?'<span class="pill now">Empfohlen</span>':'')+(k===LEG?'<span class="pill">extra · wann du magst</span>':'')+'</span>':'')
       +'<b>'+esc(kTitle(k))+'</b>'+(hint?'<small class="hint">'+esc(hint)+'</small>':'')
@@ -5173,7 +5253,8 @@ function rPlan(){
     if(hu.length)h+='<div class="card"><h2 class="lbl" style="margin-bottom:8px">Gelöschte Einheiten</h2>'+hu.map(function(k){return '<div class="lrow"><span>'+esc(kTitle(k))+'</span><button class="btn sm" data-a="ures" data-k="'+k+'">Wiederherstellen</button></div>';}).join("")+'</div>';
   }
   h+='<details class="card rlad"><summary><span class="ch" style="margin:0"><h2>So funktioniert der Plan</h2><span class="m">›</span></span></summary><ul class="rules" style="margin-top:12px">'
-    +'<li><b>Kein fester Wochentag.</b> Die App empfiehlt die Einheit, deren Muskeln am besten erholt sind und am längsten Pause hatten. Dieselbe Einheit kommt nicht zweimal hintereinander. Beine sind immer extra wählbar.</li>'
+    +'<li><b>Feste Tage:</b> Mo + Do Brust + Rücken, Di + Fr Schultern + Arme, Mi und So Ruhe, Sa Ski. So trainierst du jeden Muskel 2× pro Woche. Verpasst du ein Training, schlägt die App es am Mittwoch zum Nachholen vor. Beine sind immer extra wählbar.</li>'
+    +'<li><b>Reihenfolge:</b> Schwere Grundübungen zuerst, solange du frisch bist (dort steigt die Kraft am meisten). Danach Drücken und Ziehen abwechselnd, Isolationsübungen und Bauch am Ende Ausnahme: Bizeps kommt bei Schultern + Arme zuerst, weil er deine Schwachstelle ist.</li>'
     +'<li><b>Pro Übung</b> ein leichter Aufwärmsatz (ca. 50 %, 8–10 Wdh., danach 1:30 Pause), dann die Arbeitssätze bis zum Muskelversagen. Der Pausen-Timer startet automatisch, sobald du die Wdh. einträgst.</li>'
     +'<li><b>Doppelte Progression:</b> Erst steigerst du die Wiederholungen bis zum oberen Ende. Schaffst du das in zwei Trainings hintereinander (mindestens eine Woche auseinander) mit gleichem Gewicht in allen Sätzen, erscheint „↑ Gewicht erhöhen“.</li>'
     +'<li><b>Anpassen:</b> Über das Regler-Symbol stellst du Sätze, Wiederholungen, Pause und „links/rechts einzeln“ ein, tauschst oder verschiebst die Übung.</li>'
@@ -5185,7 +5266,7 @@ function rPlan(){
 /* Auswahl der Einheit: heute nach Empfehlung sortiert, beim Nachtragen in fester Reihenfolge */
 function pickUI(d){
   var isTd=d===today(),items,h='<section class="card pick"><div class="ch"><h2>'+(isTd?'Was trainierst du heute?':'Welche Einheit war das?')+'</h2></div><div class="pkl">';
-  if(isTd){var rc=recommend();items=rc.opts.map(function(o,i){return {k:o.k,p:o.rd.r,rec:i===0&&!rc.rest,sub:o.last?'zuletzt '+relAgo(o.last):''};});if(ALLK.indexOf(LEG)>-1)items.push({k:LEG,p:rc.leg.rd.r,sub:'extra'});}
+  if(isTd){var rc=recommend();items=rc.opts.map(function(o,i){return {k:o.k,p:o.rd.r,rec:i===0&&!rc.rest&&!rc.free,sub:o.last?'zuletzt '+relAgo(o.last):''};});if(ALLK.indexOf(LEG)>-1)items.push({k:LEG,p:rc.leg.rd.r,sub:'extra'});}
   else items=ALLK.map(function(k){return {k:k};});
   items.forEach(function(o){
     var list=planList(o.k);
@@ -5270,7 +5351,8 @@ function exCard(it,i,k,len){
   if(nt)h+='<p class="exnt">'+svgI("tune",13)+esc(nt)+'</p>';
   /* Letztes Mal und Ziel heute */
   h+='<div class="exinfo"><div><span>'+(l?'Letztes Mal · '+fmt(l.d):'Letztes Mal')+'</span><b>'+(l?l.s.map(stx).join(" · "):'noch nichts')+'</b></div>'
-    +'<div class="'+(tg&&tg.up?'up':'')+'"><span>'+(tg&&tg.up?'Ziel heute · mehr Gewicht':tg&&tg.dn?'Ziel heute · etwas leichter':'Ziel heute')+'</span><b>'+(tg?tg.t.filter(Boolean).map(stx).join(" · "):it.lo+'–'+it.hi+' Wdh.')+'</b></div></div>';
+    +'<div class="'+(tg&&tg.up?'up':'')+'"><span>'+(tg&&tg.up?'Ziel heute · mehr Gewicht':tg&&tg.dn?'Ziel heute · etwas leichter':tg&&tg.ref?'Ziel heute · nach '+fmt(tg.ref.d):'Ziel heute')+'</span><b>'+(tg?tg.t.filter(Boolean).map(stx).join(" · "):it.lo+'–'+it.hi+' Wdh.')+'</b></div></div>';
+  var fo=focusTxt(tg,it);if(fo)h+='<p class="exfo"><b>Fokus</b> '+esc(fo)+'</p>';
   if(tg&&tg.dn)h+='<p class="exnt">3 Trainings bei '+tg.dn.r+' Wdh. mit '+nf(tg.dn.w)+' kg. Mit '+nf(tg.dn.nw)+' kg kommst du in '+it.lo+'–'+it.hi+' Wdh. und steigerst dich danach wieder.</p>';
   if(bwx&&!ro)h+='<p class="exnt bwxh">Bei <b>+kg</b> nur dein Zusatzgewicht eintragen. 0 = nur Körpergewicht.</p>';
   h+=prNote(n,i);
@@ -5937,6 +6019,21 @@ if(APP){try{navigator.storage&&navigator.storage.persist&&navigator.storage.pers
   if(!IB[d]){var v=cleanIbV({w:82.4,smm:41.1,fm:10.9,pbf:13.2,tbw:52.1,prot:14.3,mn:5.06,ffm:71.5,bmi:25.4,bmr:1915,vfl:4,ecw:.366,pa:7.4,ffmi:22.1,h:180,slm:67.3,bmc:4.21,bcm:47.4,sl:[4.21,4.18,31.4,10.52,10.46],sp:[119.2,118.3,111.4,107.1,106.4],fk:[.4,.4,5.9,1.6,1.5],fp:[54.7,57,130.4,84.6,83.6],se:[.369,.369,.367,.361,.364]}),t=Date.now();
     if(v){IB[d]={v:v,u:t};if(!BW[d]){BW[d]={v:82.4,u:t};IB[d].b=1;}bwDirty=true;saveLocal();}}
   lsSet(F,"1");
+})();
+/* Einmalig (13.12., Veits Wunsch): Reihenfolge nach Studienlage. Grundübungen zuerst, Drücken/Ziehen abwechselnd,
+   Isolation und Bauch am Ende. Kabel-Seitheben 3 statt 2 Sätze (seitliche Schulter bekam nur 4 Sätze pro Woche). */
+(function(){
+  var F="trainings-tracker-plan1312";if(ro||lsGet(F))return;
+  OD.FB=["Multipresse mit sitz","Latziehen weit","Brustpresse (Maschine)","Rudern (Maschine/Kabel)","Butterfly (Maschine)","Latziehen eng","Bauch","Hintere Schulter"];
+  OD.FA=["Schulterpresse (Maschine)","Kabel-Seitheben","Dips","Hintere Schulter","Stange im stehen","Trizeps an Maschinen mit silbernen white Balls","Sigma curls","Bauch","Bizeps-Curls (im sitzen Kurzhantel)","Bizeps breite Hantel im stehen"];
+  var c=PX.cf["FA|Kabel-Seitheben"]=PX.cf["FA|Kabel-Seitheben"]||{};if(!c.s||c.s<3)c.s=3;
+  pxSave();lsSet(F,"1");
+})();
+/* Einmalig (13.12., Veits Wunsch): Bizeps ist die Schwachstelle, deshalb frisch zuerst (Prioritätsprinzip). Übungen unverändert. */
+(function(){
+  var F="trainings-tracker-plan1312b";if(ro||lsGet(F))return;
+  OD.FA=["Stange im stehen","Schulterpresse (Maschine)","Sigma curls","Kabel-Seitheben","Dips","Hintere Schulter","Trizeps an Maschinen mit silbernen white Balls","Bauch","Bizeps-Curls (im sitzen Kurzhantel)","Bizeps breite Hantel im stehen"];
+  pxSave();lsSet(F,"1");
 })();
 /* Einmalig (07.12., Veits Wunsch): Timer am 06.12. vergessen, das Training dauerte etwa 1 Std. 50 Min. */
 (function(){
