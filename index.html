@@ -1534,6 +1534,7 @@ main.vin>*:nth-child(2){animation-delay:.03s}main.vin>*:nth-child(3){animation-d
 .wkpn{font-size:12.5px;margin:10px 0 0}
 .exfo{margin:8px 0 0;font-size:12.5px;line-height:1.4;color:var(--mute)}
 .exfo b{color:var(--ink);font-weight:700;margin-right:4px}
+.btn.fin2{background:var(--warn);color:#1a1300;border-color:var(--warn)}
 </style>
 <script>window.__t0=Date.now();try{var tt=JSON.parse(localStorage.getItem("trainings-tracker-ui")||"{}");document.documentElement.setAttribute("data-look",tt.look==="light"||tt.look==="auto"?tt.look:"dark");}catch(e){document.documentElement.setAttribute("data-look","dark");}</script>
 
@@ -1889,7 +1890,7 @@ var ui={view:"h",tdate:today(),tkey:null,wkPick:false,dtOpen:false,
   wkOpen:{},planOpen:{},hist:"k",stR:"3m",recAll:false,prgAll:false,rmArm:false,clrArm:null,cfg:null,cfgSw:false,dayD:null,recSel:null,rankSel:null,rename:null};
 var draft={},extra={},asT={},started={},lastSaved=0,needRender=false,delT=null,clrT=null;
 var session=null,KO1="trainings-tracker-oneoff";
-try{var ss0=JSON.parse(lsGet(KS)||"null");if(ss0&&DRE.test(ss0.d)&&+ss0.start>0&&Date.now()-ss0.start<6*3600e3)session={d:ss0.d,start:+ss0.start};else lsDel(KS);}catch(e){}
+try{var ss0=JSON.parse(lsGet(KS)||"null");if(ss0&&DRE.test(ss0.d)&&+ss0.start>0&&Date.now()-ss0.start<6*3600e3)session={d:ss0.d,start:+ss0.start,base:+ss0.base||0};else lsDel(KS);}catch(e){}
 /* Einmalige Übungen eines Tages überstehen auch einen Neustart der App (nur die letzten Tage werden aufgehoben). */
 try{var oo=JSON.parse(lsGet(KO1)||"{}"),cutO=add(today(),-3);Object.keys(obj(oo)).forEach(function(d){if(DRE.test(d)&&d>=cutO&&Array.isArray(oo[d]))ui.oneoff[d]=oo[d].filter(function(a){return a&&clean(a.n);}).map(function(a){return {n:clean(a.n),s:Math.min(8,Math.max(1,+a.s||2)),lo:+a.lo||9,hi:Math.max(+a.lo||9,+a.hi||12)};});});}catch(e){}
 function saveOneoff(){lsSet(KO1,JSON.stringify(ui.oneoff));}
@@ -2490,7 +2491,7 @@ async function connect(){
 
 /* ---------- Trainingsdauer (läuft ab dem ersten Satz oder „Training starten“) ---------- */
 function saveSess(){if(session)lsSet(KS,JSON.stringify(session));else lsDel(KS);}
-function startSess(d){if(ro||d!==today())return;if(session&&session.d===d)return;session={d:d,start:Date.now()};saveSess();}
+function startSess(d){if(ro||d!==today())return;if(session&&session.d===d)return;session={d:d,start:Date.now(),base:doneD[d]?getDur(d)||0:0};saveSess();}
 
 /* ---------- Pausen-Timer ---------- */
 var tm=null,ac=null,wl=null,autoT=null,autoDone={};
@@ -3403,7 +3404,7 @@ function heroCard(ix){
   if(ix.by[td]){
     var di=dayInfo(td,ix),run=!!(session&&session.d===td),hint=di.key?kHint(di.key):"";
     h+='<div class="top"><div><p class="lbl">Heute · '+esc(longDate(td))+'</p><h2>'+esc(di.key?kTitle(di.key):"Freies Training")+'</h2>'+(hint?'<p class="hint">'+esc(hint)+'</p>':'')+'</div><span class="pill '+(run?'now':'ok')+'">'+(run?'läuft':svgI("check",14)+'Erledigt')+'</span></div>';
-    h+='<div class="tiles4">'+mtile("Übungen",di.n)+mtile("Sätze",di.sets)+mtile("Volumen",fVol(di.vol))+mtile("Dauer",run?fClock(Date.now()-session.start):fDur(di.dur))+'</div>'+tags(di.groups);
+    h+='<div class="tiles4">'+mtile("Übungen",di.n)+mtile("Sätze",di.sets)+mtile("Volumen",fVol(di.vol))+mtile("Dauer",run?fClock(Date.now()-session.start+(session.base||0)*1000):fDur(di.dur))+'</div>'+tags(di.groups);
     var kc=kcalFor(td,di.dur);if(kc&&!run)h+='<p class="m" style="margin:0;font-size:13px">≈ '+kc+' kcal verbrannt</p>';
     h+='<div class="btn2">'+(run?'<button class="btn pri lg" data-a="hgo" data-d="'+td+'">Weiter trainieren</button>':'<button class="btn" data-a="dayopen" data-d="'+td+'">Ansehen</button>'+(ro?'':'<button class="btn" data-a="hgo" data-d="'+td+'">Bearbeiten</button>'))+'</div>';
     return h+'</section>';
@@ -5289,14 +5290,15 @@ function rTrain(){
     var dI0=dayInfo(d,ixr),prs0=0;prData().list.forEach(function(p){if(p.d===d)prs0++;});
     /* Heute: zurück auf den Start-Bildschirm mit den vorgeschlagenen Einheiten, oben nur ein kleiner Hinweis */
     if(diff===0&&!ro){
-      h+='<section class="card tdmini"><span class="tidi">'+svgI("check",20)+'</span><div><b>Heute erledigt</b><small>'+esc(kTitle(k))+' · '+dI0.sets+(dI0.sets===1?' Satz':' Sätze')+(dI0.dur?' · '+fDur(dI0.dur):'')+'</small></div><button class="btn sm" data-a="dayopen" data-d="'+d+'">Ansehen</button></section>';
+      h+='<section class="card tdmini"><span class="tidi">'+svgI("check",20)+'</span><div><b>Heute erledigt</b><small>'+esc(kTitle(k))+' · '+dI0.sets+(dI0.sets===1?' Satz':' Sätze')+(dI0.dur?' · '+fDur(dI0.dur):'')+'</small></div><button class="btn sm" data-a="dayopen" data-d="'+d+'">Ansehen</button></section>'
+        +'<button class="btn pri wide" data-a="tresume">Weiter trainieren</button><p class="m" style="font-size:12.5px;margin:6px 2px 12px">Zu früh beendet? Hier geht es mit demselben Training weiter, die Zeit läuft weiter.</p>';
       return h+pickUI(d);
     }
     var rcN=recommend(),nb=rcN&&rcN.best&&rcN.best.k!==k?rcN.best:null;
     h+='<section class="card tidle"><span class="tidi">'+svgI("check",30)+'</span><h2>Training beendet</h2><p>'+esc(kTitle(k))+' · '+esc(diff===0?'heute':diff===1?'gestern':fmt(d))+'</p>'
       +'<div class="tidk"><div><b>'+(dI0.dur?fDur(dI0.dur):'–')+'</b><small>Dauer</small></div><div><b>'+dI0.sets+'</b><small>Sätze</small></div><div><b>'+fVol(dI0.vol)+'</b><small>Volumen</small></div><div><b>'+prs0+'</b><small>Rekorde</small></div></div>'
       +(nb&&diff===0?'<p class="tidn">Als Nächstes: <b>'+esc(kTitle(nb.k))+'</b></p>':'')
-      +'<div class="btn2"><button class="btn" data-a="dayopen" data-d="'+d+'">Ansehen</button>'+(ro?'':'<button class="btn" data-a="treopen">Bearbeiten</button>')+'</div></section>';
+      +'<div class="btn2"><button class="btn" data-a="dayopen" data-d="'+d+'">Ansehen</button>'+(ro?'':'<button class="btn" data-a="treopen">Bearbeiten</button>')+'</div>'+(!ro&&diff===0?'<button class="btn pri wide" data-a="tresume" style="margin-top:10px">Weiter trainieren</button>':'')+'</section>';
     return h;
   }
   h+='<div class="titl"><div><h2>'+esc(kTitle(k))+'</h2><p>'+esc((hint?hint+' · ':'')+list.length+(list.length===1?' Übung':' Übungen'))+'</p></div>'+(ro?'':'<button class="btn sm" data-a="wkswitch" aria-expanded="'+!!ui.wkPick+'">Wechseln</button>')+'</div>';
@@ -5306,7 +5308,7 @@ function rTrain(){
     h+='<section class="card tdone2"><div class="tdh"><span class="tdi">'+svgI("check",22)+'</span><div><b>Training abgeschlossen</b><small>'+esc(longDate(d))+'</small></div></div>'
       +'<div class="tdk"><div><b>'+(dI.dur?fDur(dI.dur):'–')+'</b><small>Dauer</small></div><div><b>'+dI.sets+'</b><small>Sätze</small></div><div><b>'+fVol(dI.vol)+'</b><small>Volumen</small></div><div><b>'+Object.keys(prs).length+'</b><small>Rekorde</small></div></div>'
       +'<div class="tdl">'+ents.map(function(x){return '<div class="tdr"><span><b>'+esc(x[0])+'</b>'+(prs[x[0]]?'<i class="prb">'+svgI("trophy",11)+'Rekord</i>':'')+'</span>'+setChips(x[1])+'</div>';}).join("")+(getCd(d)?'<div class="tdr"><span><b>Cardio</b></span><span class="scs"><span class="sc top">'+getCd(d)+' Min</span></span></div>':'')+'</div>'
-      +'<div class="btn2"><button class="btn" data-a="dayopen" data-d="'+d+'">Details</button>'+(ro?'':'<button class="btn" data-a="treopen">Bearbeiten</button>')+'</div></section>';
+      +'<div class="btn2"><button class="btn" data-a="dayopen" data-d="'+d+'">Details</button>'+(ro?'':'<button class="btn" data-a="treopen">Bearbeiten</button>')+'</div>'+(!ro&&diff===0?'<button class="btn pri wide" data-a="tresume" style="margin-top:10px">Weiter trainieren</button>':'')+'</section>';
     h+='<p class="m tdnext">Gute Arbeit. Erhol dich gut, die nächste Einheit schlägt dir Home vor.</p>';
     return h;
   }
@@ -5658,6 +5660,7 @@ document.addEventListener("click",function(ev){
   else if(a==="hday"){var hd0=t.getAttribute("data-d");if(dateIndex().by[hd0]){ui.dayD=hd0;openSheet("day");}else if(!ro)nav(function(){openDay(hd0);render();window.scrollTo(0,0);},1);}
   else if(a==="dayopen"){flushDrafts();ui.dayD=t.getAttribute("data-d");openSheet("day");}
   else if(a==="treopen"){ui.reopen=ui.tdate;render();}
+  else if(a==="tresume"){var rd0=ui.tdate;ui.reopen=rd0;if(!ui.tkey)ui.tkey=viewKey(rd0);startSess(rd0);ui.view="t";render();window.scrollTo(0,0);toast("Weiter geht's, die Zeit läuft weiter");}
   else if(a==="cfrp"&&ui.cfg&&!ro){var f0=cfgItem();if(!f0)return;var key0=ui.cfg.k+"|"+ui.cfg.o,e0=clone(PX.cf[key0]||{});e0.lo=+t.getAttribute("data-lo");e0.hi=+t.getAttribute("data-hi");PX.cf[key0]=e0;pxSave();render();toast("Wiederholungen: "+e0.lo+"–"+e0.hi);}
   else if(a==="hgo"||a==="calgo"){var gd=t.getAttribute("data-d");if(a==="hgo")ui.reopen=gd;nav(function(){openDay(gd);render();window.scrollTo(0,0);},tabIx("t")-tabIx(ui.view));}
   else if(a==="start"){var sk=t.getAttribute("data-k");nav(function(){startWorkout(sk);render();window.scrollTo(0,0);},tabIx("t")-tabIx(ui.view));}
@@ -5706,6 +5709,9 @@ document.addEventListener("click",function(ev){
   else if(a==="tmsub"){subT(30);}
   else if(a==="bwjump"){var bb=document.querySelector(".bwbox");if(bb){bb.scrollIntoView({behavior:"smooth",block:"center"});setTimeout(function(){var bi=$("bw-n");if(bi)bi.focus();},450);}}
   else if(a==="finish"){
+    /* 17.12.: erst nachfragen, damit das Training nicht aus Versehen zu früh endet */
+    if(!ui.finArm){ui.finArm=1;t.textContent="Training wirklich beenden";t.classList.add("fin2");clearTimeout(ui.finT);ui.finT=setTimeout(function(){ui.finArm=0;var sb=$("save");if(sb){sb.textContent="Beenden";sb.classList.remove("fin2");}},5000);toast("Nochmal tippen, um das Training zu beenden");return;}
+    ui.finArm=0;clearTimeout(ui.finT);t.textContent="Beenden";t.classList.remove("fin2");
     flushDrafts();exList(k).forEach(function(q){saveEx(q.n);});
     var fd=ui.tdate;
     if(!dateIndex().by[fd]&&!getCd(fd)){
@@ -5719,7 +5725,7 @@ document.addEventListener("click",function(ev){
       toast("Nichts eingetragen, Training verworfen");return;
     }
     var dur=null;
-    if(session&&session.d===fd){dur=Math.round(Math.min(Date.now()-session.start,4*3600e3)/1000);if(dur>=60){setDur(fd,dur);}else dur=getDur(fd);session=null;saveSess();persist();}
+    if(session&&session.d===fd){var bs0=session.base||0;dur=Math.round(Math.min(Date.now()-session.start,4*3600e3)/1000);if(dur>=60){dur+=bs0;setDur(fd,dur);}else dur=getDur(fd);session=null;saveSess();persist();}
     else dur=getDur(fd);
     if(db&&!ro){clearTimeout(flushT);flush();}
     stopT();
@@ -6034,6 +6040,12 @@ if(APP){try{navigator.storage&&navigator.storage.persist&&navigator.storage.pers
   var F="trainings-tracker-plan1312b";if(ro||lsGet(F))return;
   OD.FA=["Stange im stehen","Schulterpresse (Maschine)","Sigma curls","Kabel-Seitheben","Dips","Hintere Schulter","Trizeps an Maschinen mit silbernen white Balls","Bauch","Bizeps-Curls (im sitzen Kurzhantel)","Bizeps breite Hantel im stehen"];
   pxSave();lsSet(F,"1");
+})();
+/* Einmalig (17.12., Veits Wunsch): Training aus Versehen zu früh beendet. Etwa 1 Std. 30 im Gym, Cardio 20 Min. */
+(function(){
+  var F="trainings-tracker-du1217",d="2026-12-17";if(ro||lsGet(F))return;
+  if(dateIndex().by[d]){if((getDur(d)||0)<5400)setDur(d,5400);if(getCd(d)!==20)setCd(d,20);persist();}
+  lsSet(F,"1");
 })();
 /* Einmalig (07.12., Veits Wunsch): Timer am 06.12. vergessen, das Training dauerte etwa 1 Std. 50 Min. */
 (function(){
