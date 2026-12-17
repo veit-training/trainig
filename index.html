@@ -1535,6 +1535,7 @@ main.vin>*:nth-child(2){animation-delay:.03s}main.vin>*:nth-child(3){animation-d
 .exfo{margin:8px 0 0;font-size:12.5px;line-height:1.4;color:var(--mute)}
 .exfo b{color:var(--ink);font-weight:700;margin-right:4px}
 .btn.fin2{background:var(--warn);color:#1a1300;border-color:var(--warn)}
+.nbase{margin:10px 0 2px}.nbres{font-size:12.5px;margin:6px 2px 0;min-height:1em}
 </style>
 <script>window.__t0=Date.now();try{var tt=JSON.parse(localStorage.getItem("trainings-tracker-ui")||"{}");document.documentElement.setAttribute("data-look",tt.look==="light"||tt.look==="auto"?tt.look:"dark");}catch(e){document.documentElement.setAttribute("data-look","dark");}</script>
 
@@ -3968,8 +3969,8 @@ function foodHtml(){
   h+='<div class="altrow nfcat" data-sx="nfcat">'+["Prep My Meal","Fertiggericht","Skihütte","Protein","Skyr","McDonald's","Burger King","Subway","Bäckerei","Semmel","Döner","Pizza","Weihnachtsmarkt","Riegel","Flasche"].map(function(c){return '<button class="chip'+(st.q===c?' on':'')+'" data-a="nfq" data-v="'+esc(c)+'">'+esc(c)+'</button>';}).join("")+'</div>';
   h+='<div class="nfl" id="nf-list">'+nfListHtml(st.q)+'</div>';
   if(!ui.rc&&!ro)h+='<button class="btn wide ghost" data-a="rcnew">+ Eigenes Rezept erstellen</button>';
-  h+='<details class="nman"'+(st.man?' open':'')+'><summary>Selbst eintragen</summary><div class="panel"><label for="nm-n">Name</label><input id="nm-n" maxlength="60" placeholder="z. B. Mensa-Essen" value="'+esc(st.q)+'"><div class="grid3"><label for="nm-k">kcal<input id="nm-k" inputmode="numeric"></label><label for="nm-p">Eiweiß g<input id="nm-p" inputmode="decimal"></label><label for="nm-g">Menge g<input id="nm-g" inputmode="numeric" placeholder="optional"></label></div><div class="grid3"><label for="nm-c">KH g<input id="nm-c" inputmode="decimal"></label><label for="nm-f">Fett g<input id="nm-f" inputmode="decimal"></label><span></span></div>'
-    +'<label class="nchk"><input type="checkbox" id="nm-save"> Als eigenes Lebensmittel merken (Werte gelten dann für die Menge)</label><button class="btn pri" data-a="nmadd">Hinzufügen</button></div></details>';
+  h+='<details class="nman"'+(st.man?' open':'')+'><summary>Selbst eintragen</summary><div class="panel"><label for="nm-n">Name</label><input id="nm-n" maxlength="60" placeholder="z. B. Mensa-Essen" value="'+esc(st.q)+'">'+'<div class="seg sm nbase" role="group" aria-label="Werte gelten für"><button data-a="nbase" data-f="nm" data-v="1" aria-pressed="'+(nBase("nm"))+'">Werte pro 100 g</button><button data-a="nbase" data-f="nm" data-v="0" aria-pressed="'+(!nBase("nm"))+'">Ganze Portion</button></div>'+'<div class="grid3"><label for="nm-k">kcal<input id="nm-k" inputmode="numeric"></label><label for="nm-p">Eiweiß g<input id="nm-p" inputmode="decimal"></label><label for="nm-g">Menge g<input id="nm-g" inputmode="numeric" placeholder="100"></label></div><div class="grid3"><label for="nm-c">KH g<input id="nm-c" inputmode="decimal"></label><label for="nm-f">Fett g<input id="nm-f" inputmode="decimal"></label><span></span></div><p class="m nbres" id="nm-res"></p>'
+    +'<label class="nchk"><input type="checkbox" id="nm-save"> Als eigenes Lebensmittel merken (gespeichert pro 100 g)</label><button class="btn pri" data-a="nmadd">Hinzufügen</button></div></details>';
   return h;
 }
 function nfListHtml(q){
@@ -4155,9 +4156,9 @@ document.addEventListener("click",function(ev){
     nAddItems(d,ui.nf.m,[{n:s.n,g:g,k:s.k*r,p:s.p*r,c:s.c*r,f:s.f*r,s:"db"}]);ui.sheet=null;render();toast(s.n+" hinzugefügt");
   }
   else if(a==="nmadd"){
-    var nm=clean(($("nm-n")||{}).value),kk=nNum(num(($("nm-k")||{}).value),0,20000),gg=nNum(num(($("nm-g")||{}).value),1,5000),pp=num(($("nm-p")||{}).value)||0,cc=num(($("nm-c")||{}).value)||0,ff=num(($("nm-f")||{}).value)||0;
+    var M=nBaseCalc("nm"),nm=clean(($("nm-n")||{}).value),kk=M.k,gg=M.g,pp=M.p,cc=M.c,ff=M.f;
     if(!nm){toast("Bitte einen Namen eingeben");return;}if(kk===null){toast("Bitte die kcal eingeben");return;}
-    if(($("nm-save")||{}).checked){var base=gg||100,q2=100/base;NU.f[nm]=[kk*q2,pp*q2,cc*q2,ff*q2,base];nuSetDirty=true;}
+    if(($("nm-save")||{}).checked){if(gg)NU.f[nm]=[M.h[0],M.h[1],M.h[2],M.h[3],gg];else NU.f[nm]=[kk,pp,cc,ff,100];nuSetDirty=true;}
     nAddItems(d,ui.nf.m,[{n:nm,g:gg,k:kk,p:pp,c:cc,f:ff,s:"manuell"}]);ui.sheet=null;render();toast(nm+" hinzugefügt");
   }
   else if(a==="ndel"){var day=NU.d[d];if(!day)return;var it=day.m[+t.getAttribute("data-m")].splice(+t.getAttribute("data-i"),1)[0];nSave(d);render();if(it)toast(it.n+" gelöscht");}
@@ -5031,25 +5032,34 @@ document.addEventListener("click",function(ev){
 document.addEventListener("keydown",function(ev){if(ev.key==="Enter"&&ev.target.id==="bw-n"){ev.preventDefault();var b=document.querySelector('[data-a="bwadd"][data-in="bw-n"]');if(b)b.click();}});
 /* ---------- Ernährung: zuletzt gegessen und Kalorien direkt eintragen ---------- */
 function nRecent(n){var o=[],seen={};Object.keys(NU.d).sort().reverse().forEach(function(d){NU.d[d].m.forEach(function(m){m.slice().reverse().forEach(function(x){if(o.length<n&&!seen[x.n]&&x.n.charAt(0)!=="+"){seen[x.n]=1;o.push(x);}});});});return o;}
+/* 17.12.: Eigene Einträge wahlweise mit Werten pro 100 g + Menge (Standard), die App rechnet die Portion aus */
+function nBase(fm){var b=(ui.nb||{})[fm];return b===undefined?true:!!b;}
+function nBaseCalc(fm){var v=function(id){return num(($(fm+"-"+id)||{}).value);},per=nBase(fm),k=nNum(v("k"),0,20000),g=nNum(v("g"),1,5000),p=v("p")||0,c=v("c")||0,f=v("f")||0;
+  if(per&&!g)g=100;var q=per?g/100:1,r=function(x){return Math.round(x*10)/10;};
+  var o={k:k===null?null:Math.round(k*q),p:r(p*q),c:r(c*q),f:r(f*q),g:g||null};
+  var h=per?[k||0,p,c,f]:g?[(k||0)*100/g,p*100/g,c*100/g,f*100/g]:[k||0,p,c,f];o.h=h.map(r);return o;}
+function nBaseShow(fm){var el=$(fm+"-res");if(!el)return;var o=nBaseCalc(fm);el.textContent=o.k===null?"":(nBase(fm)?"Für "+NF0.format(o.g)+" g: ":"Pro 100 g: ")+(nBase(fm)?NF0.format(o.k)+" kcal · "+nf(o.p)+" g Eiweiß":(o.g?NF0.format(o.h[0])+" kcal · "+nf(o.h[1])+" g Eiweiß":"Menge eingeben, dann rechne ich es um"));}
+document.addEventListener("input",function(ev){var id=ev.target&&ev.target.id||"";if(/^(nq|nm)-[kgpcf]$/.test(id))nBaseShow(id.slice(0,2));});
 function quickHtml(){
   var q=ui.nq||{m:nDefMeal()};
   return '<div class="sh"><h2 id="sheet-t">Kalorien eintragen</h2><button class="btn sm ghost" data-a="shut">Schließen</button></div>'
     +'<div class="seg sm" role="group" aria-label="Mahlzeit">'+MEALS.map(function(m,i){return '<button data-a="nqm" data-v="'+i+'" aria-pressed="'+(q.m===i)+'">'+m.replace("essen","")+'</button>';}).join("")+'</div>'
     +'<label class="lbl" for="nq-n">Was hast du gegessen?</label><input id="nq-n" maxlength="60" autocomplete="off" placeholder="z. B. Mensa-Essen, Omas Lasagne">'
-    +'<label class="lbl" for="nq-k">Kalorien</label><div class="nqk"><input id="nq-k" inputmode="numeric" autocomplete="off" placeholder="0"><span>kcal</span></div>'
+    +'<div class="seg sm nbase" role="group" aria-label="Werte gelten für"><button data-a="nbase" data-f="nq" data-v="1" aria-pressed="'+(nBase("nq"))+'">Werte pro 100 g</button><button data-a="nbase" data-f="nq" data-v="0" aria-pressed="'+(!nBase("nq"))+'">Ganze Portion</button></div>'+'<label class="lbl" for="nq-k">Kalorien</label><div class="nqk"><input id="nq-k" inputmode="decimal" autocomplete="off" placeholder="0"><span>kcal</span></div>'+'<label class="lbl" for="nq-g">Menge</label><div class="nqk"><input id="nq-g" inputmode="numeric" autocomplete="off" placeholder="100"><span>g</span></div><p class="m nbres" id="nq-res"></p>'
     +'<details class="nman"><summary>Eiweiß, Kohlenhydrate, Fett (freiwillig)</summary><div class="grid3" style="margin-top:8px"><label for="nq-p">Eiweiß g<input id="nq-p" inputmode="decimal"></label><label for="nq-c">KH g<input id="nq-c" inputmode="decimal"></label><label for="nq-f">Fett g<input id="nq-f" inputmode="decimal"></label></div></details>'
-    +'<label class="nchk"><input type="checkbox" id="nq-save"> Als eigenes Rezept merken, damit ich es später suchen kann</label>'
+    +'<label class="nchk"><input type="checkbox" id="nq-save"> Als eigenes Lebensmittel merken (gespeichert pro 100 g)</label>'
     +'<button class="btn pri wide lg" data-a="nqadd">Eintragen</button>';
 }
 document.addEventListener("click",function(ev){
   var t=ev.target.closest?ev.target.closest("[data-a]"):null;if(!t||t.disabled||ro)return;var a=t.getAttribute("data-a"),d=ui.nd||today();
   if(a==="nquick"){ui.nq={m:nDefMeal()};openSheet("nquick");var n=$("nq-n");if(n)n.focus();}
   else if(a==="nqm"&&ui.nq){ui.nq.m=+t.getAttribute("data-v");document.querySelectorAll('[data-a="nqm"]').forEach(function(b){b.setAttribute("aria-pressed",String(+b.getAttribute("data-v")===ui.nq.m));});}
+  else if(a==="nbase"){var fm=t.getAttribute("data-f");ui.nb=ui.nb||{};ui.nb[fm]=t.getAttribute("data-v")==="1";document.querySelectorAll('[data-a="nbase"][data-f="'+fm+'"]').forEach(function(b){b.setAttribute("aria-pressed",String((b.getAttribute("data-v")==="1")===ui.nb[fm]));});nBaseShow(fm);}
   else if(a==="nqadd"&&ui.nq){
-    var k=nNum(num(($("nq-k")||{}).value),1,10000);if(k===null){toast("Bitte die Kalorien eingeben");var ki=$("nq-k");if(ki)ki.focus();return;}
-    var nm=clean(($("nq-n")||{}).value)||"Eigener Eintrag",p=num(($("nq-p")||{}).value)||0,c=num(($("nq-c")||{}).value)||0,f=num(($("nq-f")||{}).value)||0;
-    if(($("nq-save")||{}).checked){NU.f[nm]=[k,p,c,f,100];nuSetDirty=true;}
-    nAddItems(d,ui.nq.m,[{n:nm,k:k,p:p,c:c,f:f,s:"manuell"}]);ui.sheet=null;render();toast(nm+" eingetragen ("+NF0.format(k)+" kcal)");
+    var Q=nBaseCalc("nq");if(Q.k===null){toast("Bitte die Kalorien eingeben");var ki=$("nq-k");if(ki)ki.focus();return;}
+    var nm=clean(($("nq-n")||{}).value)||"Eigener Eintrag",k=Q.k,p=Q.p,c=Q.c,f=Q.f;
+    if(($("nq-save")||{}).checked&&Q.g){NU.f[nm]=[Q.h[0],Q.h[1],Q.h[2],Q.h[3],Q.g];nuSetDirty=true;}
+    var it0={n:nm,k:k,p:p,c:c,f:f,s:"manuell"};if(Q.g)it0.g=Q.g;nAddItems(d,ui.nq.m,[it0]);ui.sheet=null;render();toast(nm+" eingetragen ("+NF0.format(k)+" kcal)");
   }
   else if(a==="nrec"){var x=nRecent(10)[+t.getAttribute("data-i")];if(!x)return;var mi=nDefMeal();nAddItems(d,mi,[clone(x)]);render();toast(shortEx(x.n)+" zu "+MEALS[mi]+" hinzugefügt");}
 });
