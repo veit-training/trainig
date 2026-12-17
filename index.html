@@ -3787,7 +3787,13 @@ function mergeNu(a,b){
 function nDay(d){return NU.d[d]||{m:[[],[],[],[]],w:0,u:0};}
 function nSave(d){var day=NU.d[d];if(day)day.u=Date.now();nuDirty[d.slice(0,7)]=1;bump();persist();}
 /* x = Tag bewusst nicht getrackt: zählt in keiner Auswertung (wie ein leerer Tag), unterbricht aber die Serie nicht */
-function nSum(d,raw){var s={k:0,p:0,c:0,f:0,n:0},dy=nDay(d);if(dy.x&&!raw){s.x=1;return s;}dy.m.forEach(function(a){a.forEach(function(x){s.k+=x.k;s.p+=x.p;s.c+=x.c;s.f+=x.f;s.n++;});});return s;}
+function nSum(d,raw){var s={k:0,p:0,c:0,f:0,n:0},dy=nDay(d);if(dy.x&&!raw){s.x=1;return s;}dy.m.forEach(function(a){a.forEach(function(x){s.k+=x.k;s.p+=x.p;s.c+=x.c;s.f+=x.f;s.n++;});});
+  /* 17.12.: vergangener Tag ohne (oder mit fast nichts, unter 500 kcal) Einträgen = automatisch „nicht getrackt“, verfälscht keinen Schnitt.
+     Heute zählt in Auswertungen erst, wenn der Tag fast voll ist (ab 85 % vom Ziel), sonst springt der Schnitt den ganzen Tag. */
+  if(!raw){var td0=today();if((d<td0&&s.k<500)||(raw===0&&d===td0&&!nTodayFull(s.k)))return {k:0,p:0,c:0,f:0,n:0,x:1,auto:1};}
+  return s;}
+function nTodayFull(k){var T=NU.g?nTargets():null;return !!T&&k>=T.kcal*.85;}
+function nAutoX(d){return !nDay(d).x&&d<today()&&nSum(d,true).k<500;}
 function nWeight(){var T=nTrendPts();return T.length?T[T.length-1].t:null;}
 /* Bedarf: Grundumsatz nach Mifflin-St Jeor × Aktivität (PAL). Ziel: Defizit/Überschuss aus dem Tempo (1 kg Fett ≈ 7.700 kcal). */
 function nTargets(){
@@ -3835,8 +3841,9 @@ function rFood(){
   if(APP)setTimeout(function(){zxing().catch(function(){});},1200);
   if(!T)return h+goalForm(true);
   if(ui.ngEdit&&!ro)return h+goalForm(false);
-  var s=nSum(d),day=nDay(d);
+  var s=nSum(d,true),day=nDay(d);
   h+=nWeekStrip(d,T);
+  if(nAutoX(d))h+='<section class="card nxday"><div class="nxi">'+svgI("moon",22)+'</div><div><b>Automatisch nicht gewertet</b><small>'+(s.n?NF0.format(s.k)+' kcal, zu wenig für einen echten Tag':'Nichts eingetragen')+'. Zählt nicht in Schnitt und Ziel.</small></div></section>';
   if(!ro&&!(BW[td]&&BW[td].v!=null))h+='<button class="bwnag" data-a="bwjump">'+svgI("weight",20)+'<span><b>Heute noch nicht gewogen</b><small>Jetzt Gewicht eintragen</small></span><i>›</i></button>';
   var mode=NU.g.mode;
   if(day.x){
@@ -3884,7 +3891,7 @@ function goalCard(T){
     +step(T.delta<0?"−":"+",g.mode==="cut"?"Defizit":g.mode==="bulk"?"Überschuss":"Halten",g.mode==="keep"?"Gewicht halten":T.floored?"begrenzt: nie unter Grundumsatz":(g.mode==="cut"?"für −":"für +")+nf(g.rate)+" kg pro Woche",NF0.format(Math.abs(T.delta)))
     +step("=","Du isst pro Tag",T.P+" g Eiweiß · "+T.C+" g KH · "+T.F+" g Fett",NF0.format(T.kcal),"goal")+'</div>';
   if(wk!=null)h+='<p class="m nline">'+(wk===0?'Zielgewicht erreicht.':'Bei diesem Tempo: '+NF1.format(g.tw)+' kg in ca. '+wk+(wk===1?' Woche':' Wochen')+' (um den '+fmt(add(today(),wk*7))+').')+'</p>';  if(T.floored)h+='<p class="m nline">Das Ziel ist auf dein Minimum angehoben, damit du nicht zu wenig isst. Wähle ein langsameres Tempo.</p>';
-  if(A.ok&&!ro&&Math.abs(A.est-T.tdee)>=100)h+='<div class="banner nadapt">Laut deinem Essen und Gewicht der letzten 3 Wochen liegt dein echter Bedarf bei etwa <b>'+NF0.format(A.est)+' kcal</b> (Ø '+NF0.format(A.avg)+' kcal gegessen, Gewicht '+(A.wk>0?'+':A.wk<0?'−':'±')+NF1.format(Math.abs(A.wk))+' kg pro Woche).<div class="btnrow" style="margin-top:8px"><button class="btn sm pri" data-a="nadapt" data-v="'+A.est+'">Übernehmen</button></div></div>';
+  if(A.ok&&!ro&&Math.abs(A.est-T.tdee)>=100&&!(A.est<T.tdee&&nRecomp()))h+='<div class="banner nadapt">Laut deinem Essen und Gewicht der letzten 3 Wochen liegt dein echter Bedarf bei etwa <b>'+NF0.format(A.est)+' kcal</b> (Ø '+NF0.format(A.avg)+' kcal gegessen, Gewicht '+(A.wk>0?'+':A.wk<0?'−':'±')+NF1.format(Math.abs(A.wk))+' kg pro Woche).<div class="btnrow" style="margin-top:8px"><button class="btn sm pri" data-a="nadapt" data-v="'+A.est+'">Übernehmen</button></div></div>';
   else if(!A.ok)h+='<p class="m nline">Nach 2–3 Wochen Essen und Wiegen rechne ich deinen echten Bedarf aus (bisher '+A.days+' Tage, '+A.pts+' Wiegungen).</p>';
   if(g.adj&&!ro)h+='<button class="lnk" data-a="nadapt" data-v="0">Wieder mit der Formel rechnen</button>';
   h+='<details class="nman nsrc"><summary>So wird gerechnet (Quellen)</summary><ul class="rules">'+
@@ -4635,7 +4642,7 @@ document.addEventListener("click",function(ev){
 function nSt(d,T){var k=nSum(d).k;if(!k||!T)return "";var r=k/T.kcal;return Math.abs(r-1)<=.1?"pos":r>1.1?"neg":"warn";}
 function nWeekStrip(d,T){
   var m0=mon(d),td=today(),s='';
-  for(var i=0;i<7;i++){var x=add(m0,i),st=nSt(x,T),k=nSum(x).k;
+  for(var i=0;i<7;i++){var x=add(m0,i),st=nSt(x,T),k=nDay(x).x?0:nSum(x,true).k;
     s+='<button class="hday ns-'+(st||"none")+(x===td?' td':'')+(x>td?' off':'')+'" data-a="nday" data-d="'+x+'" aria-pressed="'+(x===d)+'"'+(x>td?' disabled':'')+' aria-label="'+WDL[P(x).getDay()]+', '+fmt(x)+(k?', '+NF0.format(k)+' kcal':'')+'"><span>'+WD[P(x).getDay()]+'</span><b>'+(+x.slice(8,10))+'</b><i></i></button>';}
   return '<div class="nwk"><div class="hstrip">'+s+'</div><button class="btn sm ghost ncalb" data-a="ncal">'+svgI("cal",16)+'Kalender</button></div>';
 }
@@ -4648,7 +4655,7 @@ function nCalHtml(){
   var T=nTargets(),td=today(),ym=ui.ncm||(ui.nd||td).slice(0,7),y=+ym.slice(0,4),mo=+ym.slice(5,7),first=ym+"-01",days=new Date(y,mo,0).getDate(),lead=(P(first).getDay()+6)%7;
   var cells='',n=0,sum=0,ok=0,pp=0;
   for(var i=0;i<lead;i++)cells+='<span></span>';
-  for(var dd=1;dd<=days;dd++){var x=ym+"-"+(dd<10?"0":"")+dd,s=nSum(x),st=nSt(x,T);if(s.k>0){n++;sum+=s.k;pp+=s.p;if(st==="pos")ok++;}
+  for(var dd=1;dd<=days;dd++){var x=ym+"-"+(dd<10?"0":"")+dd,s0=nSum(x,0),s=nSum(x,true),st=nSt(x,T);if(s0.k>0){n++;sum+=s0.k;pp+=s0.p;if(st==="pos")ok++;}if(nDay(x).x)s={k:0};
     cells+='<button class="ncd ns-'+(st||"none")+(x===td?' td':'')+(x===(ui.nd||td)?' sel':'')+'" data-a="ncgo" data-d="'+x+'"'+(x>td?' disabled':'')+' aria-label="'+fmt(x)+(s.k?', '+NF0.format(s.k)+' kcal':'')+'"><b>'+dd+'</b>'+(s.k?'<small>'+NF0.format(s.k)+'</small>':'')+'</button>';}
   var prev=S(new Date(y,mo-2,1)).slice(0,7),next=S(new Date(y,mo,1)).slice(0,7);
   return '<div class="sh"><h2 id="sheet-t">Kalender</h2><button class="btn sm ghost" data-a="shut">Schließen</button></div>'
@@ -4659,10 +4666,10 @@ function nCalHtml(){
 }
 function nStTile(l,v,sub,cls){return '<div class="nstt"><span class="lbl">'+l+'</span><b'+(cls?' class="'+cls+'"':'')+'>'+v+'</b>'+(sub?'<small>'+sub+'</small>':'')+'</div>';}
 function nHistCard(T){
-  var N=ui.nR==="30"?30:ui.nR==="90"?90:7,td=today(),D=[];for(var i=N-1;i>=0;i--){var x=add(td,-i);D.push({d:x,s:nSum(x)});}
+  var N=ui.nR==="30"?30:ui.nR==="90"?90:7,td=today(),D=[];for(var i=N-1;i>=0;i--){var x=add(td,-i);D.push({d:x,s:nSum(x,0)});}
   var L=D.filter(function(x){return x.s.k>0;}),n=L.length,avg=0,ap=0,bal=0,ok=0,streak=0,tot={k:0,p:0,c:0,f:0},WK=[0,0,0,0,0,0,0],WN=[0,0,0,0,0,0,0];
   L.forEach(function(x){avg+=x.s.k;ap+=x.s.p;bal+=x.s.k-T.tdee;if(nSt(x.d,T)==="pos")ok++;tot.k+=x.s.k;tot.p+=x.s.p;tot.c+=x.s.c;tot.f+=x.s.f;var wd=(P(x.d).getDay()+6)%7;WK[wd]+=x.s.k;WN[wd]++;});if(n){avg/=n;ap/=n;}
-  for(var sd=nSum(td).k>0||nDay(td).x?td:add(td,-1);(nSum(sd).k>0||nDay(sd).x)&&streak<400;sd=add(sd,-1))if(!nDay(sd).x)streak++;
+  for(var sd=nSum(td,true).k>0||nDay(td).x?td:add(td,-1),gap=0;streak<400;sd=add(sd,-1)){var ss=nSum(sd,sd===td);if(ss.k>0){streak++;gap=0;}else if(nDay(sd).x)gap=0;else if(ss.auto&&++gap<=3){}else break;}
   var h='<section class="card nstat"><div class="ch"><h2>Statistik</h2><div class="seg sm nrs" role="group" aria-label="Zeitraum">'+[7,30,90].map(function(v){return '<button data-a="nrng" data-v="'+v+'" aria-pressed="'+(N===v)+'">'+v+' T</button>';}).join("")+'</div></div>';
   if(!n)return h+'<p class="m" style="margin:0;font-size:14px">In diesem Zeitraum ist noch nichts eingetragen.</p></section>';
   var dk=Math.round(avg-T.kcal),pq=T.P?Math.round(ap/T.P*100):0;
@@ -4822,11 +4829,16 @@ function nAdaptRaw(){
   var r=nRate(24);if(days<7||!r.ok)return null;
   return {est:Math.round((sum/days-r.wk/7*7700)/10)*10,avg:Math.round(sum/days),days:days,wk:r.wk};
 }
+/* 17.12. (Veits Wunsch): Abnehmen + gerade Krafttraining angefangen = Rekomposition. Muskeln (und Wasser in den Muskeln) wachsen,
+   deshalb fällt die Waage anfangs langsamer. Solange er regelmäßig trainiert und noch keine 4 Monate dabei ist: Ziel nicht automatisch senken. */
+function nRecomp(){var g=NU.g;if(!g||g.mode!=="cut")return false;var ks=Object.keys(dateIndex().by).sort();if(!ks.length)return false;
+  var td=today(),n=ks.filter(function(d){return d>=add(td,-28)&&d<=td;}).length;return n>=5&&(P(td)-P(ks[0]))/864e5<120;}
 /* Einmal pro Woche den Bedarf automatisch an deine echten Daten anpassen, wenn sie zuverlässig sind */
 function nAutoAdj(T){
   var g=NU.g;if(ro||!g||!T)return;var now=Date.now(),wk=7*864e5;
   if(g.adjT&&now-g.adjT<wk)return;if(g.adjNo&&now-g.adjNo<2*wk)return;
   var A=nAdapt();if(!A.ok)return;
+  if(A.est<T.tdee&&nRecomp())return;
   if(A.est<T.calc*.7||A.est>T.calc*1.35)return;
   if(Math.abs(A.est-T.tdee)<100)return;
   /* höchstens 300 kcal pro Schritt, damit es nicht springt */
@@ -4845,7 +4857,8 @@ function nCoach(T){
   if(raw&&(raw.est<T.calc*.7||raw.est>T.calc*1.35))o.push({c:"warn",t:"Das kommt mir komisch vor",x:"Laut Einträgen isst du Ø "+NF0.format(raw.avg)+" kcal, dein Gewicht ändert sich aber um "+(raw.wk>0?"+":"−")+nf(Math.abs(raw.wk))+" kg pro Woche. Das passt nicht zusammen. Meist fehlt etwas beim Eintragen, oder das Gewicht schwankt (Wasser, Salz, Kreatin)."});
   /* 3. Gewichtsverlauf passt nicht zum Ziel */
   if(R.ok&&g.mode==="cut"&&g.rate>0){
-    if(R.wk>-0.1)o.push({c:"warn",t:R.wk>0.15?"Du nimmst zu statt ab":"Du nimmst gerade nicht ab",x:"Trend der letzten "+R.span+" Tage: "+(R.wk>0?"+":R.wk<0?"−":"±")+nf(Math.abs(R.wk))+" kg pro Woche, geplant sind −"+nf(g.rate)+" kg. Bleibt das 2 Wochen so, senke dein Ziel um 150 kcal. Das machst du selbst mit dem Knopf, automatisch ändert sich nichts.",b:[["nkc","−150 kcal"]]});
+    if(R.wk>-0.1&&R.wk<=1&&nRecomp())o.push({c:"info",t:"Waage langsam, das ist normal",x:"Du hast mit Krafttraining angefangen. Muskeln und Wasser in den Muskeln wachsen, das verdeckt den Fettverlust auf der Waage. Trend: "+(R.wk>0?"+":R.wk<0?"−":"±")+nf(Math.abs(R.wk))+" kg pro Woche. Bleib im Defizit, der Gewichtsverlust kommt in den nächsten Wochen. Achte auf Kraft und Bauchumfang. Dein Ziel wird deshalb nicht automatisch gesenkt."});
+    else if(R.wk>-0.1)o.push({c:"warn",t:R.wk>0.15?"Du nimmst zu statt ab":"Du nimmst gerade nicht ab",x:"Trend der letzten "+R.span+" Tage: "+(R.wk>0?"+":R.wk<0?"−":"±")+nf(Math.abs(R.wk))+" kg pro Woche, geplant sind −"+nf(g.rate)+" kg. Bleibt das 2 Wochen so, senke dein Ziel um 150 kcal. Das machst du selbst mit dem Knopf, automatisch ändert sich nichts.",b:[["nkc","−150 kcal"]]});
     else if(R.wk<-1.5*g.rate&&R.wk<-0.6)o.push({c:"warn",t:"Du nimmst schneller ab als geplant",x:nf(Math.abs(R.wk))+" kg pro Woche statt "+nf(g.rate)+" kg. Zu schnell kostet Muskeln und Kraft.",b:[["nkc+","+150 kcal"]]});
     else if(!o.length)o.push({c:"ok",t:"Läuft nach Plan",x:"Trend: −"+nf(Math.abs(R.wk))+" kg pro Woche (Ziel −"+nf(g.rate)+" kg). Weiter so."});
   }else if(R.ok&&g.mode==="bulk"&&g.rate>0){
@@ -4909,8 +4922,11 @@ function nWeekAna(T){
   }else if(g.mode==="bulk"){
     if(wk<.05){st="warn";head="Noch kein Zuwachs";txt="Iss etwas mehr.";}else if(wk>Math.max(.5,goal*2)){st="warn";head="Zu schneller Aufbau";txt="+"+nf(r1(wk))+" kg pro Woche, viel davon Fett.";}else{st="pos";head="Sauberer Aufbau";txt="+"+nf(r1(wk))+" kg pro Woche.";}
   }else{if(Math.abs(wk)<=.25){st="pos";head="Gewicht stabil";txt="Genau richtig zum Halten.";}else{st="warn";head="Gewicht verändert sich";txt=(wk>0?"+":"−")+nf(Math.abs(r1(wk)))+" kg pro Woche.";}}
+  /* 17.12.: Rekomposition (Krafttraining neu + Defizit): langsame Waage ist normal, Ziel nicht senken */
+  var rcp=g.mode==="cut"&&nRecomp()&&n>=5&&R.ok&&-wk<-goal*.6&&wk<=1;
+  if(rcp){if(est!=null&&est<T.tdee)est=null;st="m";head="Waage langsam, das ist normal";txt="Du baust gerade Muskeln auf (neu mit Krafttraining). Das verdeckt den Fettverlust auf der Waage. Bleib bei Ø "+NF0.format(ak)+" kcal, der Gewichtsverlust kommt in den nächsten Wochen.";}
   /* Empfehlung nur, wenn sie sich spürbar vom aktuellen Ziel unterscheidet */
-  var sug=rec!=null&&Math.abs(rec-T.kcal)>=100&&(st!=="pos")?rec:null;
+  var sug=rec!=null&&Math.abs(rec-T.kcal)>=100&&(st!=="pos")&&!(rcp&&rec<T.kcal)?rec:null;
   return {n:n,part:part,ak:Math.round(ak),ap:Math.round(ap),k7:n7?Math.round(k7/n7):0,n7:n7,wk:wk,est:est,rec:rec,sug:sug,st:st,head:head,txt:txt,conf:n>=10&&R.ok&&R.n>=6?"hoch":n>=7&&R.ok?"mittel":"niedrig"};
 }
 function nWeekCheck(T){
@@ -4939,7 +4955,7 @@ function nMonthCard(T){
   if(ym>cur)ym=cur;
   var y=+ym.slice(0,4),mo=+ym.slice(5,7)-1,dim=new Date(y,mo+1,0).getDate(),last=ym===cur?add(td,-1):ym+"-"+String(dim).padStart(2,"0");
   var n=0,k=0,p=0,part=0;
-  for(var i=1;i<=dim;i++){var d=ym+"-"+String(i).padStart(2,"0");if(d>last)break;var s=nSum(d);if(!s.k)continue;if(s.k<T.kcal*.6){part++;continue;}n++;k+=s.k;p+=s.p;}
+  for(var i=1;i<=dim;i++){var d=ym+"-"+String(i).padStart(2,"0");if(d>last)break;var s=nSum(d,0);if(!s.k)continue;if(s.k<T.kcal*.6){part++;continue;}n++;k+=s.k;p+=s.p;}
   var ak=n?Math.round(k/n):0,ap=n?Math.round(p/n):0;
   var TP=nTrendPts().filter(function(x){return x.d.slice(0,7)===ym;}),f=TP[0],l=TP[TP.length-1],span=f&&l?(P(l.d)-P(f.d))/864e5:0;
   var wk=TP.length>=3&&span>=7?(l.t-f.t)/span*7:null,est=wk!=null&&n>=7?Math.round((ak-wk*7700/7)/10)*10:null;
