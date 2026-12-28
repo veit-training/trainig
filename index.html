@@ -1843,7 +1843,7 @@ body.tc-on{cursor:grabbing;overscroll-behavior:none}
 .rk1h{display:flex;justify-content:space-between;align-items:center;gap:14px}.rk1s{font:600 14px/1 var(--f-body);color:var(--mute)}
 .rk1h h2{margin:6px 0 0;font:700 31px/1.1 var(--f-display);letter-spacing:-.03em}.rk1h p{margin:6px 0 0;font-size:14.5px;line-height:1.4;color:var(--mute)}
 .rk1 .aprog,.rk1 .rpg{margin-top:14px}.rk1n{margin:7px 0 0;font-size:13.5px;color:var(--mute)}
-.figbox{position:relative;margin:6px -18px 0}.figbox>.seg{position:absolute;left:50%;bottom:0;width:168px;transform:translateX(-50%);z-index:2}
+.figbox{position:relative;margin:6px -18px 0;padding-bottom:20px}.figbox>.seg{position:absolute;left:50%;bottom:0;width:168px;transform:translateX(-50%);z-index:2}
 .rkl{margin:6px -6px 0}
 .rkr,.rkx{display:flex;align-items:center;gap:12px;width:100%;min-width:0;padding:9px 6px;border:0;border-radius:14px;background:none;color:var(--ink);text-align:left;font:inherit;cursor:pointer}
 .rkr.on{background:var(--raise)}.rkr.on .rkb{background:color-mix(in srgb,var(--ink) 14%,transparent)}
@@ -3649,7 +3649,8 @@ function bodySvg(side,colOf,sel){
   else h+=m("Rücken",mir('<path d="M101 6H114Q117 28 144 45Q124 56 118 72L101 112Z"/><path d="M122 66Q138 56 150 63Q152 78 138 90Q124 92 118 84Z"/><path d="M153 82Q151 122 132 160Q120 164 110 160Q108 130 114 112Q136 104 146 84Z"/>'))+m("Schultern",DELTS)
     +m("Trizeps",mir('<path d="M157 86Q174 86 178 106Q180 128 176 138Q164 134 160 118Q155 100 157 86Z"/>'));
   return h+'</svg>';
-}function flatFig(colOf,sel){
+}
+function flatFig(colOf,sel){
   return '<div class="b3d" data-a="figflip" aria-label="Körpermodell, tippen zum Drehen"><div class="b3d-tilt"><div class="b3d-flip'+(ui.figBack?' back':'')+'" id="bflip"><div class="b3d-face">'+bodySvg("f",colOf,sel)+'</div><div class="b3d-face bk">'+bodySvg("b",colOf,sel)+'</div></div></div></div>';
 }
 /* Platzhalter in der Seite; nach dem Zeichnen der Seite setzt figMount die 3D-Figur hinein. */
@@ -3657,7 +3658,7 @@ function figHtml(mode,w,h){return '<div class="fig" id="fig" data-mode="'+mode+'
 function figSeg(){return '<div class="seg sm bside" role="group" aria-label="Ansicht der Figur"><button data-a="figside" data-v="f" aria-pressed="'+!ui.figBack+'">Vorne</button><button data-a="figside" data-v="b" aria-pressed="'+!!ui.figBack+'">Hinten</button></div>';}
 function figPick(mode,id){
   var g=GG[id];
-  if(!g){if(id>0)toast(MUS15[id][0]+" wird nicht einzeln bewertet");return;}
+  if(!g){if(id>0)toast(MUS15[id][0]+" werden nicht einzeln bewertet");return;}
   if(mode==="rank"&&g==="Bauch"){toast("Bauch zählt im Rang nicht mit, nur bei Erholung und Statistik");return;}
   if(mode==="rank"){ui.rankSel=g;}else ui.recSel=ui.recSel===g?null:g;
   render();
@@ -3753,86 +3754,100 @@ function showRankUp(label,st,more){
    Unterarme laufen weich aus. Jeder Muskel hat eine Nummer und bekommt seine Farbe erst beim Zeichnen
    (Rang oder Erholung). Maße in Metern, y zeigt nach oben, z nach vorn. */
 var B3=(function(){
-  var H=.0056,X1=.356,Y0=.838,Y1=1.604,Z0=-.152,Z1=.158;
+  var H=.0056,X1=.362,Y0=.838,Y1=1.604,Z0=-.158,Z1=.168;
   var hx=Math.ceil(X1/H)+1,ny=Math.ceil((Y1-Y0)/H)+1,nz=Math.ceil((Z1-Z0)/H)+1,nx=2*hx-1;
   /* Muskel-Nummern: 1 Brust, 2 Lat, 3 oberer Rücken, 4 unterer Rücken, 5 vordere, 6 seitliche, 7 hintere Schulter,
-     8 Bizeps, 9 Trizeps, 10 Unterarm, 11 Bauch, 12 bis 15 Beine (hier nicht gezeigt). 0 = Körper, -1 = Vertiefung. */
+     8 Bizeps, 9 Trizeps, 10 Unterarm, 11 Bauch, 12 bis 15 Beine (hier nicht gezeigt, 15 steht nur im Modell für den seitlichen Bauch).
+     0 = Körper, -1 = Vertiefung. */
   /* Rumpf: Höhe, halbe Breite, halbe Tiefe, Mitte vor/zurück */
-  var LOFT=[[.70,.166,.106,-.006],[.86,.166,.106,-.006],[.92,.163,.105,-.006],[.96,.158,.102,-.004],[1.00,.151,.099,-.001],[1.05,.143,.096,.002],[1.10,.139,.096,.003],
-    [1.15,.141,.100,.003],[1.20,.147,.104,.002],[1.25,.154,.109,.001],[1.29,.157,.110,0],[1.33,.160,.107,-.002],[1.37,.163,.097,-.007],[1.41,.160,.086,-.011],
-    [1.44,.140,.075,-.015],[1.465,.108,.067,-.016],[1.49,.077,.063,-.013],[1.52,.063,.061,-.006],[1.56,.060,.060,.002],[1.70,.060,.060,.010]];
+  var LOFT=[[.70,.160,.107,-.006],[.86,.160,.107,-.006],[.92,.156,.105,-.006],[.96,.150,.101,-.004],[1.00,.142,.097,-.001],[1.05,.132,.093,.002],[1.10,.128,.093,.003],
+    [1.15,.132,.097,.002],[1.20,.142,.102,.001],[1.25,.153,.107,-.001],[1.29,.160,.109,-.002],[1.33,.165,.107,-.003],[1.37,.169,.099,-.007],[1.41,.167,.088,-.011],
+    [1.44,.145,.077,-.015],[1.465,.112,.069,-.016],[1.49,.080,.065,-.013],[1.52,.065,.062,-.006],[1.56,.062,.061,.002],[1.70,.062,.061,.010]];
   /* Ellipsoid: ["e",Nr,Übergang, Mitte x,y,z, Radius x,y,z, Neigung seitlich°, Neigung vor/zurück°]
      Kegelstumpf mit runden Enden: ["c",Nr,Übergang, Anfang x,y,z, Ende x,y,z, Radius Anfang, Radius Ende] */
   var PRIMS=[
     /* Hals und Schlüsselbein */
-    ["c",0,.030, .052,1.620,.024, .017,1.478,.044, .012,.009],
-    ["c",0,.014, .020,1.464,.050, .092,1.464,.037, .0085,.0080],
-    ["c",0,.020, .092,1.464,.037, .162,1.456,.004, .0080,.0100],
-    ["e",0,.030, .150,1.418,-.010, .060,.036,.050, -8,0],
+    ["c",0,.030, .053,1.620,.024, .017,1.478,.044, .012,.009],
+    ["c",0,.014, .020,1.464,.051, .096,1.467,.038, .0085,.0080],
+    ["c",0,.020, .096,1.467,.038, .168,1.458,.004, .0080,.0100],
+    ["e",0,.030, .154,1.420,-.010, .060,.036,.050, -8,0],
     /* Arme */
-    ["c",0,.022, .197,1.412,-.008, .262,1.120,-.014, .037,.033],
-    ["c",0,.020, .262,1.120,-.014, .293,.870,.026, .035,.025],
-    ["c",0,.020, .293,.870,.026, .300,.740,.040, .025,.026],
-    ["e",0,.012, .264,1.113,-.038, .012,.018,.012],
-    ["e",0,.014, .234,1.122,-.014, .012,.016,.014],
-    /* Schultern: vorn, seitlich, hinten */
-    ["e",5,.018, .191,1.394,.021, .036,.066,.037, 24,0],
-    ["c",5,.018, .205,1.372,.020, .243,1.304,.006, .026,.010],
-    ["e",6,.018, .221,1.390,-.007, .034,.066,.041, 16,0],
-    ["c",6,.018, .228,1.370,-.006, .250,1.296,-.003, .032,.012],
-    ["e",7,.018, .195,1.394,-.036, .037,.062,.032, 24,0],
-    ["c",7,.018, .208,1.370,-.032, .244,1.308,-.014, .025,.010],
+    ["c",0,.022, .202,1.412,-.008, .278,1.120,-.014, .040,.035],
+    ["c",0,.026, .2240,1.350,-.006, .2570,1.238,-.005, .0420,.0390],
+    ["c",0,.020, .278,1.120,-.014, .306,.872,.040, .036,.026],
+    ["c",0,.020, .306,.872,.040, .309,.745,.062, .026,.027],
+    ["e",0,.012, .280,1.113,-.040, .012,.018,.012],
+    ["e",0,.014, .249,1.122,-.014, .012,.016,.014],
+    /* Schultern: vorn, seitlich, hinten. Sie laufen außen am Oberarm spitz zu. */
+    ["e",5,.022, .197,1.396,.026, .039,.069,.041, 31,0],
+    ["c",5,.024, .214,1.366,.025, .2700,1.268,.009, .030,.012],
+    ["e",6,.022, .231,1.389,-.007, .039,.069,.047, 17,0],
+    ["c",6,.024, .240,1.362,-.006, .2790,1.246,-.004, .039,.013],
+    ["e",7,.022, .201,1.394,-.042, .041,.064,.037, 28,0],
+    ["c",7,.024, .217,1.364,-.037, .2700,1.272,-.016, .030,.012],
     /* Bizeps (zwei Köpfe) mit Sehne, Armbeuger außen */
-    ["e",8,.007, .2470,1.246,.0155, .0305,.073,.0350, 12.4,0],
-    ["e",8,.007, .2230,1.250,.0140, .0265,.070,.0325, 12.4,0],
-    ["c",8,.016, .248,1.192,.014, .258,1.135,.006, .017,.010],
-    ["e",8,.010, .264,1.190,.002, .018,.050,.025, 12,0],
+    ["e",8,.012, .2590,1.244,.0180, .0335,.080,.0370, 14.6,0],
+    ["e",8,.012, .2305,1.260,.0175, .0300,.088,.0350, 15.5,0],
+    ["e",8,.020, .2505,1.226,.0275, .0270,.045,.0295, 14.6,0],
+    ["c",8,.016, .264,1.186,.018, .275,1.130,.008, .018,.010],
+    ["e",8,.012, .2805,1.190,.001, .020,.055,.027, 14,0],
     /* Trizeps (drei Köpfe) */
-    ["e",9,.008, .2225,1.260,-.0365, .031,.092,.0315, 12,0],
-    ["e",9,.008, .2560,1.284,-.0295, .030,.066,.0345, 13,0],
-    ["e",9,.018, .250,1.172,-.030, .021,.050,.018, 12,0],
+    ["e",9,.010, .2300,1.262,-.0390, .0350,.100,.0335, 14,0],
+    ["e",9,.010, .2665,1.280,-.0310, .0335,.078,.0370, 15,0],
+    ["e",9,.020, .2640,1.170,-.0320, .0235,.055,.0205, 14,0],
     /* Unterarme */
-    ["e",10,.010, .288,1.086,.011, .027,.074,.030, 7,-9],
-    ["e",10,.010, .257,1.060,.006, .029,.080,.032, 7,-9],
-    ["e",10,.010, .290,1.050,-.012, .025,.080,.028, 7,-9],
-    ["e",10,.016, .284,.955,.013, .027,.080,.026, 7,-9],
+    ["e",10,.012, .3040,1.086,.014, .0290,.076,.0330, 6,-12],
+    ["e",10,.012, .2730,1.060,.012, .0310,.082,.0350, 6,-12],
+    ["e",10,.012, .3060,1.048,-.006, .0265,.082,.0300, 6,-12],
+    ["e",10,.018, .2990,.955,.024, .0280,.080,.0275, 6,-12],
     /* Schräge vom Hals zur Schulter */
-    ["e",0,.026, .098,1.474,-.022, .084,.024,.036, -30,0],
-    ["e",0,.026, .042,1.520,-.026, .024,.052,.030, 12,0],
+    ["e",0,.028, .100,1.478,-.022, .088,.027,.039, -30,0],
+    ["e",0,.028, .043,1.522,-.026, .026,.054,.032, 12,0],
+    ["c",3,.020, .104,1.467,-.036, .178,1.437,-.040, .021,.015], /* Trapez-Ansatz auf der Schulterhöhe */
+    ["e",0,.026, 0,1.540,-.036, .024,.060,.022, 0,0],
     /* Vertiefungen: Wirbelsäule, Mittellinie am Bauch, Halsgrube, Nabel */
-    ["c",-1,.016, 0,1.45,-.122, 0,.93,-.114, .013,.013],
-    ["c",-1,.008, 0,1.228,.115, 0,1.070,.1085, .007,.006],
-    ["e",-1,.020, 0,1.470,.064, .012,.012,.010],
-    ["e",-1,.006, 0,1.032,.104, .0065,.009,.011]
+    ["c",-1,.018, 0,1.56,-.0830, 0,1.49,-.0985, .006,.008],
+    ["c",-1,.018, 0,1.49,-.0985, 0,1.40,-.1175, .008,.0105],
+    ["c",-1,.018, 0,1.40,-.1175, 0,1.28,-.1215, .0105,.013],
+    ["c",-1,.018, 0,1.28,-.1215, 0,1.12,-.1050, .013,.0135],
+    ["c",-1,.018, 0,1.12,-.1050, 0,1.02,-.1095, .0135,.014],
+    ["c",-1,.018, 0,1.02,-.1095, 0,.88,-.1280, .014,.0125],
+    ["c",-1,.010, 0,1.246,.1145, 0,1.070,.1065, .008,.007],
+    ["e",-1,.020, 0,1.472,.065, .012,.012,.010],
+    ["e",-1,.007, 0,1.032,.102, .0070,.010,.011]
   ];
-  /* Muskeln am Rumpf: [Nr, Dicke, Randbreite, Umriss, weich?, Zunahme je m nach außen, nach oben, Bezugspunkt]. Der Umriss liegt auf der abgerollten
-     Körperoberfläche: erste Zahl = Weg von der Mitte vorn (0) über die Seite (.243) bis zur Wirbelsäule (.487), zweite Zahl = Höhe. */
+  /* Muskeln am Rumpf: [Nr, Dicke, Randbreite, Umriss, weich?, Zunahme je m nach außen, nach oben, Bezugspunkt außen, oben, kleinste Dicke (Anteil), Wölbung
+     (.5 = steiler Rand, größer = sanfter)]. Der Umriss liegt auf der abgerollten Körperoberfläche: erste Zahl = Weg von der Mitte vorn (0) über die Seite (.243)
+     bis zur Wirbelsäule (.487), zweite Zahl = Höhe. Dünne Flächen unter mehreren Teilen machen die Rillen dazwischen flacher. */
   var MAPS=[
-    /* Brust: Hauptteil und oberer Teil unter dem Schlüsselbein */
-    [1,.0192,.036,[.0055,1.412,.0050,1.350,.0065,1.300,.0140,1.262,.040,1.241,.076,1.233,.112,1.235,.140,1.250,.162,1.282,.180,1.322,.204,1.372,.160,1.400,.090,1.416,.030,1.420],0,.05,.0,.09,1.31],
-    [1,.0165,.032,[.0055,1.426,.0055,1.384,.030,1.380,.080,1.371,.150,1.352,.200,1.336,.214,1.388,.192,1.425,.138,1.448,.070,1.453,.022,1.447]],
-    /* Bauch: vier Reihen */
-    [11,.0100,.018,[.0035,1.226,.026,1.232,.050,1.219,.064,1.198,.064,1.181,.048,1.176,.020,1.176,.0035,1.178]],
-    [11,.0098,.018,[.0035,1.173,.024,1.171,.050,1.172,.067,1.166,.070,1.146,.066,1.126,.046,1.120,.020,1.120,.0035,1.122]],
-    [11,.0068,.020,[.0035,1.116,.024,1.115,.050,1.115,.068,1.110,.070,1.090,.066,1.068,.046,1.060,.020,1.060,.0035,1.062]],
-    [11,.0050,.030,[.0040,1.057,.050,1.056,.066,1.056,.066,1.010,.058,.960,.042,.900,.0040,.860],1],
-    /* seitlicher Bauch (endet am Beckenkamm) und Sägemuskel */
-    [11,.0160,.060,[.076,1.176,.073,1.110,.073,1.040,.070,.985,.056,.925,.082,.944,.115,.976,.160,.997,.205,1.013,.252,1.026,.276,1.062,.264,1.125,.240,1.178,.206,1.202,.170,1.194,.132,1.202,.100,1.202],1],
-    [11,.0070,.013,[.140,1.250,.162,1.253,.200,1.278,.212,1.294,.194,1.290,.156,1.268]],
-    [11,.0070,.013,[.130,1.224,.156,1.224,.200,1.249,.215,1.267,.196,1.264,.152,1.243]],
-    [11,.0065,.013,[.118,1.206,.150,1.200,.198,1.220,.216,1.240,.198,1.237,.146,1.219]],
+    /* Brust: gewölbter Hauptteil und oberer Teil unter dem Schlüsselbein */
+    [1,.0310,.078,[.0076,1.404,.0072,1.352,.0092,1.308,.0210,1.274,.046,1.255,.078,1.245,.108,1.245,.136,1.258,.158,1.287,.177,1.327,.200,1.377,.162,1.408,.090,1.424,.030,1.424],0,.060,-.045,.09,1.30,.3,.62],
+    [1,.0165,.055,[.0076,1.430,.0076,1.384,.030,1.362,.080,1.345,.150,1.330,.190,1.330,.206,1.382,.190,1.424,.138,1.450,.070,1.457,.022,1.450],1],
+    /* Bauch: Grundfläche und drei Reihen */
+    [11,.0064,.022,[.0040,1.241,.026,1.247,.050,1.234,.067,1.208,.071,1.150,.071,1.090,.067,1.030,.057,.975,.044,.930,.030,.890,-.020,.880,-.020,1.046,.0030,1.062],1],
+    [11,.0112,.026,[.0040,1.237,.026,1.244,.050,1.230,.065,1.206,.067,1.184,.048,1.176,.020,1.176,.0040,1.178],0,0,0,0,0,.35,.6],
+    [11,.0110,.026,[.0040,1.173,.024,1.171,.050,1.172,.068,1.166,.071,1.146,.068,1.126,.046,1.120,.020,1.120,.0040,1.122],0,0,0,0,0,.35,.6],
+    [11,.0092,.028,[.0040,1.116,.024,1.115,.050,1.115,.069,1.110,.071,1.090,.067,1.068,.046,1.060,.020,1.060,.0040,1.062],0,0,0,0,0,.35,.6],
+    [11,.0084,.042,[-.020,1.049,.044,1.054,.065,1.047,.064,1.010,.053,.965,.036,.925,-.020,.915],1],
+    /* seitlicher Bauch (endet am Beckenkamm) und Sägemuskel: Nummer 15, wird wie der Bauch gefärbt, aber gedämpft */
+    [15,.0118,.070,[.078,1.190,.075,1.110,.075,1.040,.072,.985,.060,.930,.086,.950,.119,.980,.160,1.000,.205,1.014,.252,1.028,.272,1.066,.258,1.125,.236,1.178,.206,1.206,.170,1.198,.132,1.206,.100,1.206],1],
+    [15,.0066,.018,[.138,1.243,.167,1.257,.207,1.294,.224,1.318,.205,1.316,.151,1.281],1],
+    [15,.0066,.018,[.123,1.212,.157,1.219,.203,1.255,.224,1.284,.205,1.281,.146,1.246],1],
+    [15,.0062,.018,[.106,1.180,.147,1.183,.199,1.216,.223,1.248,.205,1.246,.142,1.212],1],
     /* Hüfte (Körper) */
-    [0,.0075,.050,[.070,.905,.115,.961,.160,.983,.205,.999,.252,1.012,.320,1.012,.370,.960,.350,.840,.200,.790,.090,.840],1],
+    [0,.0060,.050,[.070,.905,.115,.961,.160,.983,.205,.999,.252,1.012,.320,1.012,.370,.960,.350,.840,.200,.790,.090,.840],1],
     /* Lat */
-    [2,.0270,.066,[.236,1.354,.221,1.300,.228,1.232,.252,1.160,.298,1.092,.366,1.046,.428,1.026,.451,1.046,.450,1.110,.450,1.176,.461,1.226,.446,1.256,.396,1.260,.336,1.280,.286,1.317,.256,1.350],0,-.075,.045,.29,1.24],
-    /* Trapez, Schulterblatt-Muskeln */
-    [3,.0140,.036,[.4845,1.620,.4840,1.480,.4830,1.400,.4825,1.300,.4815,1.200,.473,1.232,.460,1.286,.445,1.342,.424,1.386,.384,1.416,.336,1.434,.290,1.438,.246,1.444,.224,1.464,.228,1.492,.246,1.520,.268,1.556,.278,1.620]],
-    [3,.0175,.032,[.438,1.372,.452,1.326,.434,1.284,.390,1.292,.338,1.322,.292,1.364,.280,1.398,.312,1.422,.372,1.412,.416,1.394]],
-    [3,.0125,.022,[.430,1.278,.384,1.287,.334,1.317,.288,1.358,.268,1.374,.258,1.354,.284,1.323,.334,1.286,.394,1.265,.430,1.263]],
+    [2,.0335,.095,[.234,1.356,.216,1.302,.219,1.240,.238,1.172,.274,1.106,.324,1.050,.362,1.018,.396,.994,.418,.990,.426,1.034,.439,1.104,.452,1.164,.463,1.212,.472,1.238,.450,1.262,.396,1.250,.334,1.270,.284,1.310,.255,1.348],0,-.080,.100,.29,1.24,.17,.74],
+    /* oberer Rücken: Grundfläche, Trapez, Schulterblatt-Muskeln */
+    [3,.0105,.030,[.525,1.430,.525,1.300,.525,1.180,.468,1.226,.440,1.242,.394,1.244,.332,1.265,.281,1.307,.251,1.346,.240,1.405,.246,1.458,.380,1.460],1],
+    [3,.0175,.046,[.540,1.620,.540,1.500,.540,1.400,.540,1.300,.540,1.140,.4868,1.172,.471,1.220,.457,1.280,.443,1.338,.422,1.384,.384,1.414,.336,1.428,.290,1.428,.246,1.432,.222,1.460,.228,1.492,.246,1.520,.268,1.556,.278,1.620],0,0,0,0,0,.35,.56],
+    [3,.0220,.044,[.440,1.374,.454,1.326,.437,1.281,.390,1.290,.338,1.320,.290,1.363,.278,1.400,.312,1.424,.372,1.414,.418,1.396],0,0,0,0,0,.35,.62],
+    [3,.0185,.034,[.430,1.272,.388,1.284,.336,1.316,.290,1.359,.264,1.378,.253,1.350,.279,1.312,.328,1.270,.386,1.247,.426,1.248],0,0,0,0,0,.35,.62],
     /* Rückenstrecker */
-    [4,.0140,.022,[.480,1.192,.459,1.170,.455,1.110,.457,1.050,.440,1.010,.444,.950,.456,.860,.480,.860,.482,1.050]]
-  ];  var KMB=.013,KD=.010; /* Übergang Muskel → Körper, Trennung zwischen verschiedenen Muskeln */
-  var EDGE=.008,BW=.009; /* Breite der dunklen Trennlinie und des Farbübergangs zwischen zwei Muskeln */
+    [4,.0185,.040,[.525,1.252,.470,1.224,.458,1.176,.445,1.118,.432,1.064,.428,1.024,.436,.984,.450,.946,.464,.910,.480,.880,.525,.862],0,0,.060,.47,1.10,.2,.58]
+  ];
+  var KMB=.013,KD=.010; /* Übergang Muskel → Körper, Trennung zwischen verschiedenen Muskeln */
+  var BW=.009; /* Breite des Farbübergangs zwischen Rumpf und Arm */
   /* Muskelfasern: Fächer um einen Ansatzpunkt ["f",x,y,Linien je rad], längs um den Arm ["a",Linien je rad], gerade ["d",Richtung x,y,z] (Linien je m) */
   var FIB=[null,["f",.232,1.338,24],["f",.205,1.360,34],["f",.185,1.445,30],["d",230,0,40],["a",11],["a",11],["a",11],["a",9],["a",9],["a",9],["d",210,30,0]];
   function smin(a,b,k){var h=k-Math.abs(a-b);if(h<=0)return a<b?a:b;h/=k;return (a<b?a:b)-h*h*k*.25;}
@@ -3879,7 +3894,7 @@ var B3=(function(){
     for(c=0;c<3;c++)for(s=0;s<14;s++){var o=R[c].slice();for(j=1;j<n-1;j++)R[c][j]=(o[j-1]+2*o[j]+o[j+1])/4;}
     return R;
   }
-  /* Karte der Rumpfmuskeln: Höhe über dem Brustkorb, Muskel-Nummer, Abstand zum Rand und zum nächsten Muskel */
+  /* Karte der Rumpfmuskeln: Höhe über dem Brustkorb und Abstand zum Rand jedes Muskels (innen negativ) */
   var RU=.155,MS=.0028,mw=Math.ceil(Math.PI*RU/MS)+2,mh=Math.ceil((Y1-Y0)/MS)+2;
   function round2(p){for(var s=0;s<2;s++){var o=[],n=p.length;for(var i=0;i<n;i+=2){var a=p[i],b=p[i+1],c=p[(i+2)%n],d=p[(i+3)%n];o.push(a*.75+c*.25,b*.75+d*.25,a*.25+c*.75,b*.25+d*.75);}p=o;}return p;}
   function polyD(p,x,y){
@@ -3891,26 +3906,27 @@ var B3=(function(){
     }
     return s*Math.sqrt(d);
   }
+  /* Muskeln in der Reihenfolge, in der ihre Abstände an jedem Punkt der Oberfläche gespeichert werden (15 = seitlicher Bauch) */
+  var IDS=[1,2,3,4,5,6,7,8,9,10,11,15];
   function flatMap(){
-    var N=mw*mh,Hm=new Float32Array(N),D1=new Float32Array(N),D2=new Float32Array(N),Id=new Uint8Array(N),Ie=new Uint8Array(N),q;
-    for(q=0;q<N;q++){D1[q]=D2[q]=.05;}
+    var N=mw*mh,Hm=new Float32Array(N),D={},q;
+    MAPS.forEach(function(m){if(m[0]&&!D[m[0]]){D[m[0]]=new Float32Array(N);for(q=0;q<N;q++)D[m[0]][q]=.05;}});
     MAPS.forEach(function(m){
-      var p=round2(m[3]),u0=9,u1=-9,v0=9,v1=-9,i;for(i=0;i<p.length;i+=2){u0=Math.min(u0,p[i]);u1=Math.max(u1,p[i]);v0=Math.min(v0,p[i+1]);v1=Math.max(v1,p[i+1]);}
+      var F=D[m[0]],p=round2(m[3]),u0=9,u1=-9,v0=9,v1=-9,i;for(i=0;i<p.length;i+=2){u0=Math.min(u0,p[i]);u1=Math.max(u1,p[i]);v0=Math.min(v0,p[i+1]);v1=Math.max(v1,p[i+1]);}
       var a0=Math.max(0,Math.floor((u0-.03)/MS)),a1=Math.min(mw-1,Math.ceil((u1+.03)/MS)),b0=Math.max(0,Math.floor((v0-.03-Y0)/MS)),b1=Math.min(mh-1,Math.ceil((v1+.03-Y0)/MS));
       for(var b=b0;b<=b1;b++)for(var a=a0;a<=a1;a++){
         var x=a*MS,y=Y0+b*MS,d=polyD(p,x,y),r=a+mw*b;
-        if(d<0){var t=Math.min(1,-d/m[2]),T=Math.max(m[1]*.35,m[1]+(m[5]?m[5]*(x-m[7])+m[6]*(y-m[8]):0)),h=T*(m[4]?t*t*(3-2*t):Math.sqrt(t*(2-t)));Hm[r]=-smin(-Hm[r],-h,.004);}
-        if(!m[0])continue;
-        if(d<D1[r]){if(Id[r]!==m[0]){D2[r]=D1[r];Ie[r]=Id[r];}D1[r]=d;Id[r]=m[0];}else if(Id[r]!==m[0]&&d<D2[r]){D2[r]=d;Ie[r]=m[0];}
+        if(d<0){var t=Math.min(1,-d/m[2]),T=Math.max(m[1]*(m[9]||.35),m[1]+(m[5]?m[5]*(x-m[7])+m[6]*(y-m[8]):0)),h=T*(m[4]?t*t*(3-2*t):Math.pow(t*(2-t),m[10]||.5));Hm[r]=-smin(-Hm[r],-h,.004);}
+        if(F&&d<F[r])F[r]=d;
       }
     });
     /* leicht glätten, damit Kanten nicht hart brechen */
     for(var s=0;s<2;s++){var o=Hm.slice();for(var b=1;b<mh-1;b++)for(var a=0;a<mw;a++){var r=a+mw*b,l=a?r-1:r,g=a<mw-1?r+1:r;Hm[r]=(o[r]*4+o[l]+o[g]+o[r-mw]+o[r+mw])/8;}}
-    return {h:Hm,d1:D1,d2:D2,id:Id,ie:Ie};
+    return {h:Hm,d:D};
   }
   function build(){
-    var t0=Date.now(),N=hx*ny*nz,FB=new Float32Array(N),FM=new Float32Array(N),DM=new Float32Array(N),DM2=new Float32Array(N),T=new Float32Array(N),IM=new Uint8Array(N),IN=new Uint8Array(N),i,j,k,a;
-    for(i=0;i<N;i++){FM[i]=1e3;DM[i]=1e3;DM2[i]=1e3;T[i]=1e3;}
+    var t0=Date.now(),N=hx*ny*nz,FB=new Float32Array(N),FM=new Float32Array(N),T=new Float32Array(N),i,j,k,a;
+    for(i=0;i<N;i++){FM[i]=1e3;T[i]=1e3;}
     /* Rumpf: abgerundetes Oval (Exponent 2,5) je Höhe */
     var R=loftRows(),M=flatMap(),FT=new Float32Array(N);
     function flat(A,u,y){
@@ -3939,23 +3955,44 @@ var B3=(function(){
         for(var c=0;c<3;c++){B[c]=Math.min(B[c],b[c]);B[c+3]=Math.max(B[c+3],b[c+3]);}
         for(var kk=b[2];kk<=b[5];kk++){var z=Z0+kk*H;for(var jj=b[1];jj<=b[4];jj++){var y=Y0+jj*H,row=hx*(jj+ny*kk);for(var ii=b[0];ii<=b[3];ii++){
           var x=ii*H,d=sd(o,x,y,z);
-          if(two)d=smin(d,sd(o,-x,y,z),.004);
+          if(two)d=smin(d,sd(o,-x,y,z),id?.004:.016);
           A[row+ii]=smin(A[row+ii],d,o.k);
         }}}
       });
       if(id===0)return;
       for(var kk=B[2];kk<=B[5];kk++)for(var jj=B[1];jj<=B[4];jj++){var row=hx*(jj+ny*kk);for(var ii=B[0];ii<=B[3];ii++){
         var q=row+ii,d=T[q];if(d>=1e3)continue;
-        if(d<DM[q]){DM2[q]=DM[q];IN[q]=IM[q];DM[q]=d;IM[q]=id;}else if(d<DM2[q]){DM2[q]=d;IN[q]=id;}
         FM[q]=smin(FM[q],d,id===6||id===7?.018:KD);T[q]=1e3; /* die drei Schulterköpfe gehen weicher ineinander über */
       }}
     });
     var Fh=new Float32Array(N);
     for(i=0;i<N;i++)Fh[i]=smin(FB[i],FM[i],KMB);
-    carve.forEach(function(o){
-      var b=box(o,o.k+H),sd=o.t?sdC:sdE;
-      for(var kk=b[2];kk<=b[5];kk++)for(var jj=b[1];jj<=b[4];jj++){var row=hx*(jj+ny*kk);for(var ii=b[0];ii<=b[3];ii++)Fh[row+ii]=-smin(-Fh[row+ii],sd(o,ii*H,Y0+jj*H,Z0+kk*H),o.k);}
+    /* Vertiefungen mit gleichem Übergang erst zusammenfassen, dann in einem Zug abziehen (sonst entstehen Knoten an den Nahtstellen) */
+    var cuts={};carve.forEach(function(o){(cuts[o.k]=cuts[o.k]||[]).push(o);});
+    Object.keys(cuts).forEach(function(key){
+      var K=+key,bs=cuts[key].map(function(o){
+        var b=box(o,K+H),sd=o.t?sdC:sdE;
+        for(var kk=b[2];kk<=b[5];kk++)for(var jj=b[1];jj<=b[4];jj++){var row=hx*(jj+ny*kk);for(var ii=b[0];ii<=b[3];ii++)T[row+ii]=Math.min(T[row+ii],sd(o,ii*H,Y0+jj*H,Z0+kk*H));}
+        return b;
+      });
+      bs.forEach(function(b){for(var kk=b[2];kk<=b[5];kk++)for(var jj=b[1];jj<=b[4];jj++)for(var ii=b[0],q=hx*(jj+ny*kk)+ii;ii<=b[3];ii++,q++)if(T[q]<1e3){Fh[q]=-smin(-Fh[q],T[q],K);T[q]=1e3;}});
     });
+    /* Abstand eines Punkts zu allen Muskeln, genau gerechnet, damit Farbkanten und Trennlinien glatt laufen. Ergebnis: E (je Nummer), TM = kleinster Abstand auf der
+       Karte des Rumpfs, AM = kleinster Abstand zu den Armmuskeln */
+    var arm=[];Object.keys(groups).forEach(function(g){if(g>0){var o=groups[g],lo=[9,9,9],hi=[-9,-9,-9];o.forEach(function(p){for(var c=0;c<3;c++){lo[c]=Math.min(lo[c],p.lo[c]);hi[c]=Math.max(hi[c],p.hi[c]);}});arm.push({id:+g,o:o,lo:lo,hi:hi});}});
+    var chart=Object.keys(M.d).map(Number),E=new Float32Array(16),TM,AM;
+    function dists(x,y,z,uu,dT){
+      var g,q,d,G;TM=.05;AM=1e3;x=Math.abs(x);
+      for(g=0;g<16;g++)E[g]=1e3;
+      for(g=0;g<chart.length;g++){d=flat(M.d[chart[g]],uu,y);E[chart[g]]=d;if(d<TM)TM=d;}
+      for(g=0;g<chart.length;g++)E[chart[g]]+=dT-TM;
+      for(g=0;g<arm.length;g++){
+        G=arm[g];d=1e3;
+        if(x<G.lo[0]-.06||x>G.hi[0]+.06||y<G.lo[1]-.06||y>G.hi[1]+.06||z<G.lo[2]-.06||z>G.hi[2]+.06)continue;
+        for(q=0;q<G.o.length;q++)d=smin(d,(G.o[q].t?sdC:sdE)(G.o[q],x,y,z),G.o[q].k);
+        if(d<AM)AM=d;if(d<E[G.id])E[G.id]=d;
+      }
+    }
     /* ganzes Gitter (gespiegelt) für die Oberflächenberechnung */
     var F=new Float32Array(nx*ny*nz),c0=hx-1;
     for(k=0;k<nz;k++)for(j=0;j<ny;j++){var rh=hx*(j+ny*k),rf=nx*(j+ny*k);for(i=0;i<nx;i++)F[rf+i]=Fh[rh+(i<c0?c0-i:i-c0)];}
@@ -3967,14 +4004,14 @@ var B3=(function(){
       return (c00*(1-fy)+c10*fy)*(1-fz)+(c01*(1-fy)+c11*fy)*fz;
     }
     function fiber(id,x,y,z){
-      var f=FIB[id];if(!f)return 0;x=Math.abs(x);
+      x=Math.abs(x);if(id===15)return (y*.72+(z-x*.4)*.7)*200;
+      var f=FIB[id];if(!f)return 0;
       if(f[0]==="f")return Math.atan2(y-f[2],f[1]-x)*f[3];
-      if(f[0]==="a"){var t=(1.415-y)/.295,ax=.197+.065*t+(y<1.12?(1.12-y)*-.13:0),az=-.011+(y<1.12?(1.12-y)*.16:0);return Math.atan2(z-az,x-ax)*f[1];}
-      if(id===11&&x>.074)return (y*.72+(z-x*.4)*.7)*200;
+      if(f[0]==="a"){var t=(1.412-y)/.292,ax=.202+.076*t+(y<1.12?(1.12-y)*-.147:0),az=-.011+(y<1.12?(1.12-y)*.22:0);return Math.atan2(z-az,x-ax)*f[1];}
       return x*f[1]+y*f[2]+z*f[3];
     }
     /* Oberfläche: pro Gitterzelle mit Vorzeichenwechsel ein Punkt, Nachbarzellen werden zu Vierecken verbunden */
-    var sy=nx,sz=nx*ny,cell=new Int32Array(nx*ny*nz),V=[],nv=0,I=[],DD=.0062;
+    var i0,sy=nx,sz=nx*ny,cell=new Int32Array(nx*ny*nz),V=new Float32Array(50000*NF),VI=[],nv=0,I=[],DD=.0062;
     for(i=0;i<cell.length;i++)cell[i]=-1;
     for(k=0;k<nz-1;k++)for(j=0;j<ny-1;j++){
       var o2=j*sy+k*sz;
@@ -4001,22 +4038,20 @@ var B3=(function(){
         var xa=tri(Fh,wx+DD,wy,wz),xb=tri(Fh,wx-DD,wy,wz),ya=tri(Fh,wx,wy+DD,wz),yb=tri(Fh,wx,wy-DD,wz),za=tri(Fh,wx,wy,wz+DD),zb=tri(Fh,wx,wy,wz-DD);
         var gx=xa-xb,gy=ya-yb,gz=za-zb,gl=Math.sqrt(gx*gx+gy*gy+gz*gz)||1;gx/=gl;gy/=gl;gz/=gl;
         var cav=Math.max(-1,Math.min(1,((xa+xb+ya+yb+za+zb-6*tri(Fh,wx,wy,wz))/(DD*DD)-16)/110));
-        var hi=Math.min(hx-1,Math.round(Math.abs(wx)/H)),hj=Math.round((wy-Y0)/H),hk=Math.round((wz-Z0)/H),hq=hi+hx*(hj+ny*hk);
-        /* Farbe: nächster und zweitnächster Muskel, Abstand zum Muskelrand und zum Nachbarn (die Kanten entstehen dadurch erst beim Zeichnen und bleiben glatt) */
-        var dT=tri(FT,wx,wy,wz),dA=tri(FM,wx,wy,wz),jr=(wy-Y0)/H+1,j0=jr|0,jf=jr-j0;
+        /* Farbe: Abstand zu jedem Muskel; der nächste gewinnt beim Zeichnen je Bildpunkt */
+        var dT=tri(FT,wx,wy,wz),jr=(wy-Y0)/H+1,j0=jr|0,jf=jr-j0;
         var qa=R[0][j0]*(1-jf)+R[0][j0+1]*jf,qb=R[1][j0]*(1-jf)+R[1][j0+1]*jf,qc=R[2][j0]*(1-jf)+R[2][j0+1]*jf;
-        var uu=Math.atan2(Math.abs(wx)/qa,(wz-qc)/qb)*RU,mq=Math.min(mw-1,Math.round(uu/MS))+mw*Math.min(mh-1,Math.max(0,Math.round((wy-Y0)/MS)));
-        var sT=flat(M.d1,uu,wy),eT=flat(M.d2,uu,wy)-sT,sA=tri(DM,wx,wy,wz),eA=tri(DM2,wx,wy,wz)-sA,onT=dT<dA,gap=Math.abs(dT-dA);
-        sT-=.0040;sA=Math.min(.05,sA)-.0070;
-        var gid=onT?M.id[mq]:IM[hq],gi2=onT?M.ie[mq]:IN[hq],sd=onT?sT:sA,ed=Math.max(0,Math.min(.03,onT?eT:eA));
-        var gi3=onT?IM[hq]:M.id[mq];if(gap<ed&&gi3!==gid){ed=gap;gi2=gi3;}
+        dists(wx,wy,wz,Math.atan2(Math.abs(wx)/qa,(wz-qc)/qb)*RU,dT);
+        var sT=TM-.0040,sA=Math.min(.05,AM)-.0070,onT=dT<AM,gap=Math.abs(dT-AM),sd=onT?sT:sA;
         if(gap<BW)sd+=((onT?sA:sT)-sd)*.5*(1-gap/BW);
-        if(!gi2)gi2=gid;if(!gid)gid=gi2;
-        var edge=Math.min(1,ed/EDGE);if(gid>4&&gid<8&&gi2>4&&gi2<8)edge=Math.max(edge,.70);
-        edge=1-(1-edge)*Math.max(0,Math.min(1,(.008-sd)/.008));        var occ=0;
+        var gid=0,g1=1e3;for(c=0;c<12;c++)if(E[IDS[c]]<g1){g1=E[IDS[c]];gid=IDS[c];}
+        var occ=0;
         [[.010,.42],[.026,.32],[.060,.26]].forEach(function(s){var fv=tri(Fh,wx+gx*s[0],wy+gy*s[0],wz+gz*s[0]);occ+=Math.max(0,(s[0]-fv)/s[0])*s[1];});
         cell[a]=nv++;
-        V.push(wx,wy,wz,gx,gy,gz,gid+16*gi2,sd*100,Math.max(0,1-occ*1.45)*(.55+.45*edge),cav,fiber(gid,wx,wy,wz),ed*100);
+        if(nv*NF>V.length){var V2=new Float32Array(V.length*2);V2.set(V);V=V2;}
+        c=(nv-1)*NF;V[c]=wx;V[c+1]=wy;V[c+2]=wz;V[c+3]=gx;V[c+4]=gy;V[c+5]=gz;V[c+6]=sd*100;V[c+7]=Math.max(0,1-occ*1.45);V[c+8]=cav;V[c+9]=fiber(gid,wx,wy,wz);
+        for(i0=0;i0<12;i0++)V[c+10+i0]=Math.min(4,(E[IDS[i0]]-g1)*100);
+        VI.push(sd<.001?(gid===15?11:gid):0);
       }
     }
     function quad(p,q,r,s,flip){if(p<0||q<0||r<0||s<0)return;if(flip)I.push(p,s,r,p,r,q);else I.push(p,q,r,p,r,s);}
@@ -4026,21 +4061,29 @@ var B3=(function(){
       if((F[a+sy]<0)!==ins)quad(cell[a-1-sz],cell[a-1],cell[a],cell[a-sz],!ins);
       if((F[a+sz]<0)!==ins)quad(cell[a-1-sy],cell[a-sy],cell[a],cell[a-1],!ins);
     }
-    mesh={v:new Float32Array(V),i:nv>65535?new Uint32Array(I):new Uint16Array(I),nv:nv,ni:I.length};
+    mesh={v:V.slice(0,nv*NF),id:new Uint8Array(VI),i:nv>65535?new Uint32Array(I):new Uint16Array(I),nv:nv,ni:I.length};
     stats={ms:Date.now()-t0,verts:nv,tris:I.length/3,grid:nx+"×"+ny+"×"+nz};
     return mesh;
   }
 
   /* ---------- Zeichnen ---------- */
-  var NF=12; /* Zahlen je Punkt: Ort 3, Normale 3, Muskelpaar/Abstand zum Muskelrand/Schatten 3, Wölbung/Faser/Abstand zum Nachbarn 3 (Abstände in cm) */
-  var VS="attribute vec3 aP;attribute vec3 aN;attribute vec3 aD;attribute vec3 aE;uniform mat4 uM;uniform vec2 uR;uniform vec3 uC[16];uniform float uE[16];"
-    +"varying vec3 vN;varying vec3 vC;varying vec4 vD;varying vec4 vF;"
-    +"void main(){int b=int(aD.x/16.0+0.01);int a=int(aD.x-16.0*float(b)+0.5);float w=0.5*(1.0-clamp(aE.z/0.9,0.0,1.0));"
-    +"vC=mix(uC[a],uC[b],w);vD=vec4(aD.z,mix(uE[a],uE[b],w),aE.x,aD.y);"
-    +"vF=vec4(aE.y,smoothstep(0.868,0.952,aP.y)*(1.0-smoothstep(1.508,1.582,aP.y)),aE.z,0.0);"
+  var NF=22; /* Zahlen je Punkt: Ort 3, Normale 3, Abstand zum Muskelrand, Schatten, Wölbung, Faser, dazu der Abstand zu den 12 Muskeln aus IDS (Abstände in cm) */
+  var VS="attribute vec3 aP;attribute vec3 aN;attribute vec4 aD;attribute vec4 aA;attribute vec4 aB;attribute vec4 aC;uniform mat4 uM;uniform vec2 uR;"
+    +"varying vec3 vN;varying vec4 vD;varying vec2 vF;varying vec4 vA;varying vec4 vB;varying vec4 vC;"
+    +"void main(){vD=aD;vA=aA;vB=aB;vC=aC;"
+    /* oben und unten blendet die Figur aus; am Rumpf läuft unten schon vorher die Farbe aus */
+    +"vF=vec2(smoothstep(0.868,0.952,aP.y)*(1.0-smoothstep(1.508,1.582,aP.y)),abs(aP.x)>0.21?1.0:smoothstep(0.900,1.015,aP.y));"
     +"vN=vec3(aN.x*uR.x+aN.z*uR.y,aN.y,-aN.x*uR.y+aN.z*uR.x);gl_Position=uM*vec4(aP,1.0);}";
-  var FS="precision highp float;varying vec3 vN;varying vec3 vC;varying vec4 vD;varying vec4 vF;uniform vec3 uB;uniform vec3 uRim;uniform vec3 uL;uniform float uT;"
-    +"void main(){vec3 n=normalize(vN);float cv=vD.z,ao=vD.x,mu=1.0-smoothstep(-0.22,0.24,vD.w);vec3 col=mix(uB,vC,mu);"
+  var FS="precision highp float;varying vec3 vN;varying vec4 vD;varying vec2 vF;varying vec4 vA;varying vec4 vB;varying vec4 vC;"
+    +"uniform vec3 uC[16];uniform float uE[16];uniform vec3 uB;uniform vec3 uRim;uniform vec3 uL;uniform float uT;"
+    /* die zwei nächsten Muskeln an diesem Bildpunkt: Abstand, Nummer, Farbe mit Leuchtstärke */
+    +"float d1,d2,k1,k2;vec4 c1,c2;"
+    +"void put(float d,float k,vec3 c,float e){if(d<d1){d2=d1;k2=k1;c2=c1;d1=d;k1=k;c1=vec4(c,e);}else if(d<d2){d2=d;k2=k;c2=vec4(c,e);}}"
+    +"void main(){d1=d2=99.0;k1=k2=0.0;c1=c2=vec4(0.0);"+IDS.map(function(id,q){return "put(v"+"ABC".charAt(q>>2)+"."+"xyzw".charAt(q&3)+","+id+".0,uC["+id+"],uE["+id+"]);";}).join("")
+    +"vec3 n=normalize(vN);float s=d2-d1,cv=vD.z,mu=(1.0-smoothstep(-0.22,0.24,vD.x))*vF.y;"
+    +"vec4 C=mix(c1,c2,0.5*(1.0-smoothstep(0.0,0.30,s)));vec3 col=mix(uB,C.rgb,mu);"
+    /* dunkle Trennlinie zwischen zwei Muskeln, zwischen den drei Schulterköpfen nur angedeutet */
+    +"float sh=step(4.5,min(k1,k2))*step(max(k1,k2),7.5),ln=(1.0-0.65*sh)*clamp((0.8-vD.x)/0.8,0.0,1.0)*(1.0-smoothstep(0.0,0.60,s)),ao=vD.y*(1.0-0.55*ln);"
     /* Hauptlicht oben links, weiches Gegenlicht rechts, zwei Streiflichter von hinten */
     +"vec3 L=normalize(vec3(-0.42,0.66,0.62));float k=max((dot(n,L)+0.18)/1.18,0.0);k*=k;"
     +"float f=max(dot(n,normalize(vec3(0.78,0.10,0.55))),0.0);"
@@ -4048,15 +4091,16 @@ var B3=(function(){
     +"float r1=pow(max(dot(n,normalize(vec3(-0.92,0.28,-0.22))),0.0),2.0),r2=pow(max(dot(n,normalize(vec3(0.92,0.34,-0.18))),0.0),2.0);"
     +"vec3 h=normalize(L+vec3(0.0,0.0,1.0));float nh=max(dot(n,h),0.0),sp=pow(nh,22.0)*0.35+pow(nh,90.0)*0.5;"
     /* feine Muskelfasern */
-    +"float fb=sin(vF.x*6.2832)*0.55+sin(vF.x*2.3+1.7)*0.45;float fib=1.0+uT*mu*smoothstep(0.25,0.9,vF.z)*fb*0.075;"
+    +"float fb=sin(vD.w*6.2832)*0.55+sin(vD.w*2.3+1.7)*0.45;float fib=1.0+uT*mu*smoothstep(0.25,0.9,s)*fb*0.075;"
     +"float def=clamp(1.0+cv*(cv>0.0?0.30:0.62),0.25,1.35),oc=mix(0.20,1.0,ao);"
     +"vec3 c=col*(uL.x*(0.55+0.65*sky)+uL.y*k*1.55+0.20*f)*oc*def*fib;"
-    +"c+=col*vD.y*mu*(0.45+0.75*max(n.z,0.0))*mix(0.35,1.0,ao)*def*fib;"
+    +"c+=col*C.a*mu*(0.45+0.75*max(n.z,0.0))*mix(0.35,1.0,ao)*def*fib;"
     +"c+=vec3(sp*uL.z)*oc*fib*(0.7+0.5*max(cv,0.0))*(0.45+0.55*mu);"
     +"vec3 rc=mix(uRim,col*1.5+uRim*0.35,mu*0.75);c+=rc*(r1*0.75+r2*0.60+fr*0.22)*mix(0.35,1.0,ao);"
     /* Lichter weich begrenzen, zurück in Bildschirm-Farben */
     +"float m=max(c.r,max(c.g,c.b));c*=(1.0+m*0.10)/(1.0+m*0.62);c=pow(max(c,vec3(0.0)),vec3(0.4545));"
-    +"float al=vF.y;gl_FragColor=vec4(c*al,al);}";  var cv=null,gl=null,prog=null,loc={},bufV=null,bufI=null,i32=false,dead=false;
+    +"float al=vF.x;gl_FragColor=vec4(c*al,al);}";
+  var cv=null,gl=null,prog=null,loc={},bufV=null,bufI=null,i32=false,dead=false;
   var st={yaw:0,base:0,target:null,vel:0,drag:false,sway:true,t0:0,cols:new Float32Array(48),em:new Float32Array(16),pulse:-1,light:[.2,.82,.2],rim:[.35,.4,.5],raf:0,on:false,pick:null,w:0,h:0,last:0,idle:0};
   function sh(type,src){var s=gl.createShader(type);gl.shaderSource(s,src);gl.compileShader(s);if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw new Error(gl.getShaderInfoLog(s));return s;}
   function setup(){
@@ -4064,13 +4108,13 @@ var B3=(function(){
     if(!gl.getProgramParameter(prog,gl.LINK_STATUS))throw new Error(gl.getProgramInfoLog(prog));
     gl.useProgram(prog);
     ["uM","uR","uC","uE","uB","uRim","uL","uT"].forEach(function(n){loc[n]=gl.getUniformLocation(prog,n);});
-    ["aP","aN","aD","aE"].forEach(function(n){loc[n]=gl.getAttribLocation(prog,n);});
+    ["aP","aN","aD","aA","aB","aC"].forEach(function(n){loc[n]=gl.getAttribLocation(prog,n);});
     if(!mesh)build();
     i32=mesh.i instanceof Uint32Array;
     if(i32&&!gl.getExtension("OES_element_index_uint"))throw new Error("index");
     bufV=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,bufV);gl.bufferData(gl.ARRAY_BUFFER,mesh.v,gl.STATIC_DRAW);
     bufI=gl.createBuffer();gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,bufI);gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,mesh.i,gl.STATIC_DRAW);
-    [["aP",3,0],["aN",3,12],["aD",3,24],["aE",3,36]].forEach(function(q){gl.enableVertexAttribArray(loc[q[0]]);gl.vertexAttribPointer(loc[q[0]],q[1],gl.FLOAT,false,NF*4,q[2]);});
+    [["aP",3,0],["aN",3,12],["aD",4,24],["aA",4,40],["aB",4,56],["aC",4,72]].forEach(function(q){gl.enableVertexAttribArray(loc[q[0]]);gl.vertexAttribPointer(loc[q[0]],q[1],gl.FLOAT,false,NF*4,q[2]);});
     gl.enable(gl.DEPTH_TEST);gl.clearColor(0,0,0,0);
   }
   function init(){
@@ -4089,7 +4133,7 @@ var B3=(function(){
     return true;
   }
   /* Kamera: Abstand so, dass die Figur in Höhe und Breite ins Feld passt */
-  var TAN=Math.tan(10*Math.PI/180),CY=1.226,HH=.372,HW=.338;
+  var TAN=Math.tan(10*Math.PI/180),CY=1.226,HH=.372,HW=.349;
   function dist(asp){return Math.max(HH,HW/asp)/TAN;}
   function matrix(yaw,asp){
     var D=dist(asp),f=1/TAN,n=.5,fa=12,c=Math.cos(yaw),s=Math.sin(yaw),A=f/asp,B=(fa+n)/(n-fa),C=2*fa*n/(n-fa);
@@ -4164,7 +4208,7 @@ var B3=(function(){
       var qx=sy*e1z-sz*e1y,qy=sz*e1x-sx*e1z,qz=sx*e1y-sy*e1x,vv=inv*(rx*qx+dy*qy+rz*qz);
       if(vv<0||uu+vv>1)continue;
       var tt=inv*(e2x*qx+e2y*qy+e2z*qz);
-      if(tt>E&&tt<best){best=tt;var w0=1-uu-vv,m=w0>=uu&&w0>=vv?a:uu>=vv?b:d;hit=V[m+7]<.1?V[m+6]%16:0;}
+      if(tt>E&&tt<best){best=tt;var w0=1-uu-vv,m=w0>=uu&&w0>=vv?a:uu>=vv?b:d;hit=mesh.id[m/NF];}
     }
     return best<1e9?hit:-1;
   }
@@ -4178,7 +4222,9 @@ var B3=(function(){
   function paint(o){
     /* o.cols: 16 Farben (#rrggbb), o.em: Leuchtstärke je Nummer, o.sel: {Nummer:1} pulsiert */
     for(var i=0;i<16;i++){var c=rgb(o.cols[i]||o.cols[0]);st.cols[i*3]=c[0];st.cols[i*3+1]=c[1];st.cols[i*3+2]=c[2];st.em[i]=o.em?o.em[i]||0:0;}
-    st.sel=o.sel||null;st.pulse=st.sel?1:0;
+    /* seitlicher Bauch (15): Farbe des Bauchs, zur Hälfte in Körperfarbe */
+    for(i=0;i<3;i++)st.cols[45+i]=st.cols[33+i]*.45+st.cols[i]*.55;st.em[15]=st.em[11]*.45;
+    st.sel=null;if(o.sel){st.sel={};for(i=1;i<12;i++)if(o.sel[i])st.sel[i]=1;if(st.sel[11])st.sel[15]=1;}st.pulse=st.sel?1:0; /* Beine sind nicht im Bild */
     if(o.light)st.light=o.light;if(o.rim)st.rim=o.rim;
     st.dirty=true;
   }
