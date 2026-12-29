@@ -1533,7 +1533,7 @@ main.vin>*:nth-child(2){animation-delay:.03s}main.vin>*:nth-child(3){animation-d
 /* ==================== Design vom 28.12.2026 (nach Vorlagen) ====================
    Tiefschwarz, dunkle Karten ohne Rahmen, System-Schrift, normale Groß- und Kleinschreibung, große Zahlen.
    Ruhige Farben (auf Wunsch): alles Schwarz, Grau und Weiß, dazu genau ein Akzent. Grün (--pos) = trainiert, fertig,
-   bereit, los geht's. Nur die Rang-Edelsteine haben eigene Farben. Eigene Präfixe: tc- Kalender, lk- Jahr, fx- Training, wz-/wg- Gewicht, pk2/un Einheiten. */
+   bereit, los geht's. Eigene Farben haben nur die Rang-Edelsteine und die Erholung am Schaubild (rot → grün, Wunsch vom 29.12.). Eigene Präfixe: tc- Kalender, lk- Jahr, fx- Training, wz-/wg- Gewicht, pk2/un Einheiten. */
 :root{
   --bg:#000;--surface:#141416;--raise:#202024;--line:#2b2b31;--ink:#f5f5f7;--mute:#9a9aa2;--chalk:#f5f5f7;--on-chalk:#0b0b0d;
   --pos:#30c97a;--pos-bg:rgba(48,201,122,.15);--warn:#d9b26c;--warn-bg:rgba(217,178,108,.13);--neg:#f0806a;--neg-bg:rgba(240,128,106,.13);
@@ -1936,8 +1936,11 @@ button.cd[disabled]{opacity:.45}
 .hri,.ri2,.bwtag.meal,.bwtag.todt{background:color-mix(in srgb,var(--ink) 8%,transparent);color:var(--mute)}
 .mgq{border-color:var(--line);background:transparent;color:var(--mute)}
 .mrg i.neg,.dl.neg,.bwdf.neg{color:var(--mute)}
-.rcr.warn .pc,.smr.warn b,.rcr.neg .pc,.smr.neg b{color:var(--mute)}
-.rcr.warn .rbar i,.smr.warn .rbar i{background:color-mix(in srgb,var(--pos) 58%,var(--raise))}.rcr.neg .rbar i,.smr.neg .rbar i{background:color-mix(in srgb,var(--pos) 34%,var(--raise))}
+/* Erholung: Balken in derselben Farbe wie der Muskel am Schaubild (rot → grün) */
+.rcr.warn .pc,.smr.warn b,.rcr.neg .pc,.smr.neg b{color:var(--ink)}
+.rcr.warn .rbar i,.smr.warn .rbar i,.rcr.neg .rbar i,.smr.neg .rbar i{background:var(--rc,var(--pos))}
+.smr.neg,.smr.warn{color:var(--ink);font-weight:inherit}
+.rleg{align-items:center;gap:10px;margin-top:12px}.rleg i{width:132px;height:6px;border-radius:3px}
 .bwnag{border-color:transparent;background:var(--surface)}
 @media (prefers-reduced-motion:reduce){.pk2,.fxr,.tl,.fxsg b,.tc-c{transition:none}}
 </style>
@@ -3605,11 +3608,17 @@ function isDark(){
 }
 function figBase(){return isDark()?{b:"#2a2e35",n:"#3a3f48",light:[.26,.8,.6],rim:[.4,.47,.62]}:{b:"#8d95a1",n:"#767e8a",light:[.42,.72,.35],rim:[.10,.11,.13]};}
 function hex2(n){return ("0"+Math.round(n).toString(16)).slice(-2);}
-/* Erholung als eine Farbe: grau (müde) → grün (bereit) */
+/* Erholung als Farbe (Wunsch vom 29.12.2026): rot (erschöpft) → orange → gelb → grün (bereit ab 90 %).
+   Je Stufe: Erholung, Farbe im dunklen Design, Farbe im hellen Design. Das Orange ist bewusst rötlich und kräftig,
+   damit es an der Figur nicht wie Haut aussieht. */
+var RECC=[[0,[190,34,48],[186,32,46]],[.45,[220,52,50],[208,50,46]],[.6,[234,92,36],[220,92,28]],[.72,[236,152,34],[214,138,14]],[.82,[196,188,56],[142,150,30]],[.9,[48,201,122],[19,138,76]]];
 function recColor(p){
-  var d=isDark(),x=d?[84,90,100]:[160,166,176],y=d?[48,201,122]:[19,138,76],t=Math.pow(Math.max(0,Math.min(1,(p-.3)/.62)),1.5);
-  return "#"+hex2(x[0]+(y[0]-x[0])*t)+hex2(x[1]+(y[1]-x[1])*t)+hex2(x[2]+(y[2]-x[2])*t);
+  var k=isDark()?1:2,i=1;p=Math.max(0,Math.min(1,+p||0));
+  while(i<RECC.length-1&&p>RECC[i][0])i++;
+  var a=RECC[i-1],b=RECC[i],t=Math.min(1,(p-a[0])/(b[0]-a[0]));
+  return "#"+a[k].map(function(v,j){return hex2(v+(b[k][j]-v)*t);}).join("");
 }
+function recGrad(){return "linear-gradient(90deg,"+RECC.map(function(s){return recColor(s[0])+" "+Math.round(s[0]*100)+"%";}).join(",")+")";}
 function figCols(colOf,sel){
   var fb=figBase(),cols=[fb.b],em=[0],s={},any=false;
   for(var id=1;id<16;id++){var g=GG[id],c=g?colOf(g,id):null;cols.push(c||fb.n);em.push(c?.14:0);if(sel&&g===sel){s[id]=1;any=true;}}
@@ -3622,7 +3631,7 @@ function figOpts(mode){
 }
 /* Trainierte Muskeln eines Tages: Hauptmuskeln grün, mitarbeitende Muskeln gedämpft */
 function figDay(d){
-  var ents=dateIndex().by[d]||[],lv=[],fb=figBase(),hi=recColor(1),mid=recColor(.66),cols=[fb.b],em=[0],i;
+  var ents=dateIndex().by[d]||[],lv=[],fb=figBase(),dk=isDark(),hi=dk?"#30c97a":"#138a4c",mid=dk?"#448b6e":"#629a84",cols=[fb.b],em=[0],i;
   for(i=0;i<16;i++)lv.push(0);
   ents.forEach(function(x){var inv=involve(x[0]);Object.keys(inv).forEach(function(id){if(inv[id]>lv[id])lv[id]=inv[id];});});
   for(i=1;i<16;i++){cols.push(lv[i]>=.9?hi:lv[i]>0?mid:fb.n);em.push(lv[i]>=.9&&isDark()?.12:0);}
@@ -4222,8 +4231,9 @@ var B3=(function(){
   function paint(o){
     /* o.cols: 16 Farben (#rrggbb), o.em: Leuchtstärke je Nummer, o.sel: {Nummer:1} pulsiert */
     for(var i=0;i<16;i++){var c=rgb(o.cols[i]||o.cols[0]);st.cols[i*3]=c[0];st.cols[i*3+1]=c[1];st.cols[i*3+2]=c[2];st.em[i]=o.em?o.em[i]||0:0;}
-    /* seitlicher Bauch (15): Farbe des Bauchs, zur Hälfte in Körperfarbe */
-    for(i=0;i<3;i++)st.cols[45+i]=st.cols[33+i]*.45+st.cols[i]*.55;st.em[15]=st.em[11]*.45;
+    /* seitlicher Bauch (15): Farbe des Bauchs, etwas dunkler. Ohne Farbe (grau) geht er im Körper auf. */
+    var c0=st.cols[33],c1=st.cols[34],c2=st.cols[35],bunt=Math.max(c0,c1,c2)-Math.min(c0,c1,c2)>.12;
+    for(i=0;i<3;i++)st.cols[45+i]=bunt?st.cols[33+i]*.8:st.cols[33+i]*.45+st.cols[i]*.55;st.em[15]=st.em[11]*.7;
     st.sel=null;if(o.sel){st.sel={};for(i=1;i<12;i++)if(o.sel[i])st.sel[i]=1;if(st.sel[11])st.sel[15]=1;}st.pulse=st.sel?1:0; /* Beine sind nicht im Bild */
     if(o.light)st.light=o.light;if(o.rim)st.rim=o.rim;
     st.dirty=true;
@@ -4433,13 +4443,13 @@ function recCard(ix,m0){
   var R=recovery(),ms=muscStats(ix,m0,add(m0,6)),sel=ui.recSel,h='<section class="card"><div class="ch" style="margin-bottom:0"><h2>Muskeln & Erholung</h2></div><div class="figbox">'+figHtml("rec","100%",316)+figSeg()+'</div><div class="rgl two">';
   MG.forEach(function(g){
     var r=R[g],pc=Math.round(r.p*100),st=recState(r.p);
-    h+='<button class="rcr '+st[0]+(g===sel?' on':'')+'" data-a="recsel" data-g="'+g+'" aria-pressed="'+(g===sel)+'"><span class="rct"><b>'+g+'</b><span class="pc">'+pc+' %</span></span><span class="rbar"><i style="width:'+pc+'%"></i></span><small>'+(r.p<.9?'bereit in '+fHours(r.left):r.last?'zuletzt '+relAgo(r.last):'bereit')+'</small></button>';
+    h+='<button class="rcr '+st[0]+(g===sel?' on':'')+'" style="--rc:'+recColor(r.p)+'" data-a="recsel" data-g="'+g+'" aria-pressed="'+(g===sel)+'"><span class="rct"><b>'+g+'</b><span class="pc">'+pc+' %</span></span><span class="rbar"><i style="width:'+pc+'%"></i></span><small>'+(r.p<.9?'bereit in '+fHours(r.left):r.last?'zuletzt '+relAgo(r.last):'bereit')+'</small></button>';
   });
-  h+='</div><div class="rleg" aria-hidden="true"><span><i style="background:'+recColor(.1)+'"></i>erschöpft</span><span><i style="background:'+recColor(.6)+'"></i>erholt sich</span><span><i style="background:'+recColor(1)+'"></i>bereit</span></div>';
+  h+='</div><div class="rleg" aria-hidden="true"><span>erschöpft</span><i style="background:'+recGrad()+'"></i><span>bereit</span></div>';
   if(sel){
     var ll=lastLoad(sel),ids=Object.keys(GW[sel]);
     h+='<div class="rdet"><p class="lbl" style="margin-bottom:8px">'+sel+' im Detail</p>';
-    if(ids.length>1)h+='<div class="subm">'+ids.map(function(id){var m=R.m[id],pc=Math.round(m.p*100);return '<div class="smr '+recState(m.p)[0]+'"><span>'+MUS15[id][0]+'</span><span class="rbar"><i style="width:'+pc+'%"></i></span><b>'+pc+' %</b></div>';}).join("")+'</div>';
+    if(ids.length>1)h+='<div class="subm">'+ids.map(function(id){var m=R.m[id],pc=Math.round(m.p*100);return '<div class="smr '+recState(m.p)[0]+'" style="--rc:'+recColor(m.p)+'"><span>'+MUS15[id][0]+'</span><span class="rbar"><i style="width:'+pc+'%"></i></span><b>'+pc+' %</b></div>';}).join("")+'</div>';
     h+='<p class="m" style="margin:10px 0 0;font-size:13.5px">'+(ll?'Zuletzt belastet '+relAgo(ll.d)+' durch '+ll.items.slice(0,4).map(function(q){return esc(shortEx(q.n))+(q.w<.9?' (indirekt)':'');}).join(", ")+(ll.items.length>4?' und '+(ll.items.length-4)+' weitere':'')+'. ':'In den letzten 10 Tagen nicht belastet. ')
       +'Diese Woche: '+ms.sets[sel]+(ms.sets[sel]===1?' direkter Satz':' direkte Sätze')+'.</p></div>';
   }else h+='<p class="m fighint">Muskel antippen für Details</p>';
